@@ -309,5 +309,22 @@ check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
 check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220e") && html.index.includes("styles.css?v=20261220e"));
 
+
+// ---- Social links ----
+const YT = "https://youtube.com/@vashucarcarrier";
+const IG = "https://www.instagram.com/vashucarcarrier";
+check("social: youtube+instagram in footer every page",
+  Object.values(html).every(h => h.includes(`class="social-link" href="${YT}"`) && h.includes(`class="social-link" href="${IG}"`)));
+check("social: labels + aria + new tab",
+  html.index.includes('aria-label="Vashu Car Carrier on YouTube"') &&
+  html.index.includes('aria-label="Vashu Car Carrier on Instagram"') &&
+  html.index.includes(`href="${YT}" target="_blank" rel="noopener"`));
+check("social: contact follow section", html.contact.includes("Follow us") && (html.contact.match(/social-link/g) || []).length >= 4);
+check("social: about follow section", html.about.includes("Follow our work"));
+check("social: schema sameAs keeps listings + socials",
+  html.index.includes(`"sameAs": ["${YT}", "${IG}", "https://www.indiamart.com`) && html.index.includes("sulekha.com"));
+check("social: no tracking params", !Object.values(html).some(h => /youtube\.com\/@vashucarcarrier\?|instagram\.com\/vashucarcarrier\?|igsh=|si=/.test(h)));
+check("social: 44px tap targets css", css.includes(".social-link{") && css.includes("min-height:44px"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

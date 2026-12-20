@@ -64,7 +64,7 @@ building the WhatsApp link in the browser, so no enquiry is ever lost.
 - GST number (only if the owners want it displayed)
 - Real photos of vehicles/team/offices and a logo file, if available
 - Customer reviews (only real ones, with permission)
-- Instagram/Facebook links, if created
+- Facebook link, if created (YouTube and Instagram are live on the site)
 
 Nothing on the site invents prices, reviews, certifications, tracking or
 insurance cover: prices are quoted on call/WhatsApp by distance, booking is
