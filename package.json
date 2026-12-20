@@ -1,0 +1,1 @@
+{"description":"Official website of Vashu Car Carrier — car transport, bike transport, pet transfer and household shifting across India. Offices in Kanpur and Lucknow.","engines":{"node":">=18"},"name":"vashu-car-carrier","private":true,"scripts":{"start":"npx serve .","test":"node tests/run-tests.mjs"},"type":"module","version":"1.0.0"}

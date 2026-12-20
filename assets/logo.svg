@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vashu Car Carrier logo">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#123a4d"/>
+  <path d="M10 40h34l8-10h6v10" fill="none" stroke="#ffb37a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 40l4-9c.6-1.4 2-2.2 3.5-2.2h9c1.5 0 2.9.8 3.6 2.1L38 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="20" cy="45" r="4.5" fill="#e86a17"/><circle cx="20" cy="45" r="1.8" fill="#fff"/>
+  <circle cx="46" cy="45" r="4.5" fill="#e86a17"/><circle cx="46" cy="45" r="1.8" fill="#fff"/>
+  <path d="M8 53h48" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/>
+</svg>

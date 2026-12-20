@@ -1,0 +1,174 @@
+// Site + API checks. Run: npm test
+import { readFileSync, existsSync } from "node:fs";
+import { validateEnquiry, whatsappUrl } from "../api/enquiry.js";
+import health from "../api/health.js";
+import { validateReview, reviewWhatsappUrl } from "../api/review.js";
+import "../assets/chat-core.js";
+const chat = globalThis.VCCChat;
+
+let pass = 0, fail = 0;
+function check(name, cond) {
+  if (cond) { pass++; console.log("PASS", name); }
+  else { fail++; console.log("FAIL", name); }
+}
+
+// ---- API validation ----
+const good = { name: "Test User", mobile: "9876543210", service: "Car Transport",
+  pickup: "Kanpur", delivery: "Delhi", date: "2026-12-25", details: "Swift car" };
+let r = validateEnquiry(good);
+check("valid enquiry accepted", !!r.data);
+check("mobile normalised", r.data && r.data.mobile === "9876543210");
+r = validateEnquiry({ ...good, mobile: "+91 98765 43210" });
+check("+91 mobile accepted", !!r.data);
+r = validateEnquiry({ ...good, mobile: "12345" });
+check("short mobile rejected", !!r.error);
+r = validateEnquiry({ ...good, mobile: "1234567890" });
+check("mobile starting with 1 rejected", !!r.error);
+r = validateEnquiry({ ...good, name: "" });
+check("missing name rejected", !!r.error);
+r = validateEnquiry({ ...good, pickup: "" });
+check("missing pickup rejected", !!r.error);
+r = validateEnquiry({ ...good, delivery: "" });
+check("missing delivery rejected", !!r.error);
+r = validateEnquiry({ ...good, service: "Helicopter" });
+check("unknown service rejected", !!r.error);
+r = validateEnquiry({ ...good, date: "25-12-2026" });
+check("bad date format rejected", !!r.error);
+r = validateEnquiry({ ...good, website: "http://spam.example" });
+check("honeypot flagged as spam", r.spam === true);
+r = validateEnquiry({});
+check("empty enquiry rejected", !!r.error);
+
+const url = whatsappUrl(validateEnquiry(good).data);
+check("whatsapp url targets business number", url.startsWith("https://wa.me/919305032260?text="));
+const decoded = decodeURIComponent(url.split("text=")[1]);
+check("whatsapp text has name", decoded.includes("Name: Test User"));
+check("whatsapp text has route", decoded.includes("Pickup city: Kanpur") && decoded.includes("Delivery city: Delhi"));
+check("whatsapp text has service+date", decoded.includes("Service: Car Transport") && decoded.includes("2026-12-25"));
+
+// health handler
+let status = 0, body = null;
+health({}, { status(c) { status = c; return { json(b) { body = b; } }; } });
+check("health endpoint ok", status === 200 && body.ok === true);
+
+// ---- Pages ----
+const pages = ["index","car-transport","bike-transport","pet-transfer","household-shifting",
+  "routes","reviews","about","faq","contact","privacy-policy","terms","404"];
+const html = {};
+for (const p of pages) {
+  const f = new URL(`../${p}.html`, import.meta.url);
+  check(`page exists: ${p}.html`, existsSync(f));
+  html[p] = readFileSync(f, "utf8");
+  check(`${p}: has title`, /<title>[^<]{10,}<\/title>/.test(html[p]));
+  check(`${p}: has meta description`, /name="description"/.test(html[p]));
+  check(`${p}: canonical on vashucarcarrier.in`, html[p].includes('rel="canonical" href="https://vashucarcarrier.in'));
+  check(`${p}: call link present`, html[p].includes("tel:+919305032260"));
+  check(`${p}: whatsapp link present`, html[p].includes("wa.me/919305032260"));
+  check(`${p}: sticky actions present`, html[p].includes("sticky-actions"));
+  check(`${p}: brand name correct`, html[p].includes("Vashu Car Carrier"));
+  check(`${p}: no fake email`, !/@gmail\.com|info@vashu|support@vashu/.test(html[p]));
+  check(`${p}: no GPS/ISO/IBA claims`, !/GPS|ISO 9001|IBA approved|live tracking/i.test(html[p]));
+  check(`${p}: no invented price`, !/₹\s?\d/.test(html[p]));
+}
+check("home has enquiry form", html.index.includes('form class="enquiry"'));
+check("home form above fold (in hero)", html.index.indexOf('form class="enquiry"') < html.index.indexOf("What we move"));
+for (const p of ["car-transport","bike-transport","pet-transfer","household-shifting","routes","contact"]) {
+  check(`${p} has enquiry form`, html[p].includes('form class="enquiry"'));
+}
+check("home mentions both owners", html.index.includes("Harsh Dixit") && html.index.includes("Shiva Dixit"));
+check("home mentions 50% advance", html.index.includes("50% advance"));
+check("home mentions 20+ years", html.index.includes("20+"));
+check("kanpur address present", html.contact.includes("Hanumant Vihar") && html.contact.includes("208021"));
+check("lucknow address not invented", html.contact.includes("call") && !/Lucknow, Uttar Pradesh 226\d{3}/.test(html.contact));
+check("ad slots present but empty of fake ads", html.index.includes("ad-slot") && !html.index.includes("ca-pub-"));
+
+// internal links resolve to pages
+const known = new Set(["/", ...pages.map(p => "/" + p)]);
+let broken = [];
+for (const p of pages) {
+  for (const m of html[p].matchAll(/href="(\/[^"#]*)"/g)) {
+    const href = m[1];
+    if (href.startsWith("/assets/")) {
+      if (!existsSync(new URL(".." + href, import.meta.url))) broken.push(p + " -> " + href);
+    } else if (!known.has(href)) broken.push(p + " -> " + href);
+  }
+}
+check("no broken internal links" + (broken.length ? " (" + broken.join(", ") + ")" : ""), broken.length === 0);
+
+// seo files
+const sitemap = readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8");
+check("sitemap lists all main pages", ["/car-transport","/pet-transfer","/routes","/contact"].every(u => sitemap.includes("https://vashucarcarrier.in" + u)));
+const robots = readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
+check("robots points to sitemap", robots.includes("Sitemap: https://vashucarcarrier.in/sitemap.xml"));
+const cfg = readFileSync(new URL("../assets/config.js", import.meta.url), "utf8");
+check("adsense id empty by default", cfg.includes('adsensePublisherId: ""'));
+const schemaOk = (() => { try {
+  const m = html.index.match(/application\/ld\+json">([^<]+)</);
+  const j = JSON.parse(m[1]);
+  return j["@type"] === "MovingCompany" && j.telephone.includes("9305032260");
+} catch { return false; } })();
+check("JSON-LD schema valid with real phone", schemaOk);
+
+
+
+// ---- Reviews API ----
+const goodReview = { rating: 5, name: "Test Customer", city: "Kanpur", service: "Car Transport",
+  route: "Kanpur to Delhi", text: "Car reached safely and updates were regular.", mobile: "9876543210" };
+let rv = validateReview(goodReview);
+check("valid review accepted", !!rv.data);
+check("review rating kept", rv.data && rv.data.rating === 5);
+rv = validateReview({ ...goodReview, rating: 0 });
+check("rating 0 rejected", !!rv.error);
+rv = validateReview({ ...goodReview, rating: 6 });
+check("rating 6 rejected", !!rv.error);
+rv = validateReview({ ...goodReview, text: "good" });
+check("too-short review rejected", !!rv.error);
+rv = validateReview({ ...goodReview, text: "Visit http://spam.example for offers now please" });
+check("review with link rejected", !!rv.error);
+rv = validateReview({ ...goodReview, mobile: "123" });
+check("bad optional mobile rejected", !!rv.error);
+rv = validateReview({ ...goodReview, mobile: "" });
+check("empty optional mobile accepted", !!rv.data);
+rv = validateReview({ ...goodReview, website: "spam" });
+check("review honeypot flagged", rv.spam === true);
+const rurl = reviewWhatsappUrl(validateReview(goodReview).data);
+check("review whatsapp goes to owner", rurl.startsWith("https://wa.me/919305032260?text="));
+check("review whatsapp asks approval", decodeURIComponent(rurl).includes("APPROVE"));
+check("reviews page has form + star picker", html.reviews.includes("review-form") && html.reviews.includes("star-picker"));
+check("reviews page states approval flow", html.reviews.includes("approval"));
+check("home has reviews section", html.index.includes("approved-reviews"));
+const approved = JSON.parse(readFileSync(new URL("../assets/reviews.json", import.meta.url), "utf8"));
+check("no fake seeded reviews", Array.isArray(approved) && approved.length === 0);
+
+// ---- Chatbot ----
+let st = {};
+let cr = chat.replyFor("car bhejni hai", st); st = cr.state;
+check("chat: car keyword asks pickup", cr.text.includes("Pickup city") && st.service === "Car Transport");
+cr = chat.replyFor("Kanpur", st); st = cr.state;
+check("chat: pickup stored, asks delivery", st.pickup === "Kanpur" && cr.text.includes("delivery city"));
+cr = chat.replyFor("Delhi", st); st = cr.state;
+check("chat: handoff whatsapp link with summary", !!cr.link && cr.link.url.startsWith("https://wa.me/919305032260") && decodeURIComponent(cr.link.url).includes("Kanpur") && decodeURIComponent(cr.link.url).includes("Delhi"));
+cr = chat.replyFor("price kitna lagega", {});
+check("chat: hinglish price answer, no invented rate", cr.text.includes("distance") && !/₹\s?\d/.test(cr.text));
+cr = chat.replyFor("mera kutta bhejna hai", {});
+check("chat: pet hinglish keyword", cr.state.service === "Pet Transfer");
+cr = chat.replyFor("ghar shifting karni hai", {});
+check("chat: household hinglish keyword", cr.state.service === "Household Shifting");
+cr = chat.replyFor("booking kaise hogi advance kitna", {});
+check("chat: booking 50% advance", cr.text.includes("50%"));
+cr = chat.replyFor("insurance hai kya", {});
+check("chat: insurance honest answer", cr.text.includes("WhatsApp") && !cr.text.includes("included"));
+cr = chat.replyFor("office kahan hai", {});
+check("chat: offices answer", cr.text.includes("Kanpur") && cr.text.includes("Lucknow"));
+cr = chat.replyFor("call now", {});
+check("chat: call now gives numbers", cr.text.includes("93050 32260") && cr.link.url.startsWith("tel:"));
+cr = chat.replyFor("documents kya lagenge", {});
+check("chat: documents RC answer", cr.text.includes("RC"));
+cr = chat.replyFor("hello", {});
+check("chat: greeting labels assistant", cr.text.includes("chat assistant"));
+check("chat quick replies present", chat.QUICK.includes("Get price") && chat.QUICK.includes("Talk on WhatsApp"));
+check("chat widget on home", html.index.includes("chat-launch") && html.index.includes("chat-panel"));
+check("chat widget on service page", html["car-transport"].includes("chat-panel"));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
