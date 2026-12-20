@@ -38,9 +38,7 @@
   function greet() {
     if (greeted) return;
     greeted = true;
-    addMsg("Namaste! Main Vashu Car Carrier ka chat assistant hoon (automatic replies). " +
-      "Car, bike, pet ya household shifting — price aur booking me main madad kar dunga. " +
-      "Insaan se baat karni ho to call/WhatsApp 24/7 open hai: +91 93050 32260.", "bot");
+    addMsg(window.VCCChat.GREETING, "bot");
     window.VCCChat.QUICK.forEach(function (label) {
       var b = document.createElement("button");
       b.type = "button";
