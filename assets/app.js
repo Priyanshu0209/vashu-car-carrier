@@ -97,9 +97,17 @@
       "Name: " + (d.name || ""),
       "Mobile: " + (d.mobile || ""),
       "Service: " + (d.service || ""),
-      "Pickup city: " + (d.pickup || ""),
-      "Delivery city: " + (d.delivery || "")
+      "Pickup location: " + (d.pickup || ""),
+      "Delivery location: " + (d.delivery || "")
     ];
+    if (d.pickupLat && d.pickupLng) {
+      lines.push("Pickup on Google Maps: https://www.google.com/maps/search/?api=1&query=" +
+        d.pickupLat + "," + d.pickupLng);
+    }
+    if (d.deliveryLat && d.deliveryLng) {
+      lines.push("Delivery on Google Maps: https://www.google.com/maps/search/?api=1&query=" +
+        d.deliveryLat + "," + d.deliveryLng);
+    }
     if (d.date) lines.push("Preferred date: " + d.date);
     if (d.details) lines.push("Details: " + d.details);
     return lines.join("\n");

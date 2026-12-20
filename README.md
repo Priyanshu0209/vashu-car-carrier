@@ -108,3 +108,23 @@ confirmed with 50% advance, and insurance details are explained on request.
   (kitna, kutta, ghar shifting, car bhejni hai), collects service + pickup +
   delivery city, and hands off to WhatsApp with a prefilled summary.
 - It is labelled as an automatic chat assistant, never as a human agent.
+
+## Location selection & maps
+
+- Every enquiry form's pickup/delivery fields support PAN-India location
+  search: type a city, town, area or PIN code and pick a suggestion, tap
+  **Select on map** to drop/drag a pin anywhere in India (the address is
+  fetched automatically), or use **Use my current location**. The selected
+  place detail is shown under the field with a **View on Google Maps** link,
+  and the WhatsApp enquiry includes Google Maps links for pickup/drop when a
+  location was picked. Free-typed city names still work without picking.
+- Provider today is free and needs no key: OpenStreetMap Nominatim for
+  search/reverse-geocode, Leaflet + OSM tiles for the picker map
+  (lazy-loaded only when opened, `assets/location.js`). The contact page
+  embeds a Google Map of the Kanpur office with a directions link.
+- Google Places autocomplete is **not** connected: it needs a billed Google
+  Maps API key, which the business does not have yet. For heavy traffic
+  later, create a key, paste it into `assets/config.js`
+  (`googlePlacesApiKey`) and swap `searchPlaces` in `assets/location.js`
+  for the Places API. The Google Business Profile map listing comes with
+  domain go-live (see checklist above).

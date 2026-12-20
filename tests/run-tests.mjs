@@ -43,7 +43,7 @@ const url = whatsappUrl(validateEnquiry(good).data);
 check("whatsapp url targets business number", url.startsWith("https://wa.me/919305032260?text="));
 const decoded = decodeURIComponent(url.split("text=")[1]);
 check("whatsapp text has name", decoded.includes("Name: Test User"));
-check("whatsapp text has route", decoded.includes("Pickup city: Kanpur") && decoded.includes("Delivery city: Delhi"));
+check("whatsapp text has route", decoded.includes("Pickup location: Kanpur") && decoded.includes("Delivery location: Delhi"));
 check("whatsapp text has service+date", decoded.includes("Service: Car Transport") && decoded.includes("2026-12-25"));
 
 // health handler
@@ -192,6 +192,38 @@ check("chat lang: Devanagari Hindi request switches to Hindi", ls.lang === "hi" 
 check("chat quick replies present", chat.QUICK.includes("Get price") && chat.QUICK.includes("Talk on WhatsApp"));
 check("chat widget on home", html.index.includes("chat-launch") && html.index.includes("chat-panel"));
 check("chat widget on service page", html["car-transport"].includes("chat-panel"));
+
+
+// ---- Location selection / map picker ----
+const locJs = readFileSync(new URL("../assets/location.js", import.meta.url), "utf8");
+check("location: nominatim search scoped to India", locJs.includes("countrycodes=in") && locJs.includes("addressdetails=1") && locJs.includes("limit=6"));
+check("location: debounce + min chars + abort stale", locJs.includes("350") && locJs.includes("length < 3") && locJs.includes("AbortController"));
+check("location: reverse geocode for map pin", locJs.includes("/reverse?") && locJs.includes("addressdetails=1"));
+check("location: leaflet lazy-loaded in picker", locJs.includes("leaflet@1.9.4") && locJs.includes("tile.openstreetmap.org"));
+check("location: current-location option", locJs.includes("Use my current location") && locJs.includes("geolocation"));
+check("location: google maps view link", locJs.includes("google.com/maps/search/?api=1&query="));
+check("location: keyboard support", locJs.includes("ArrowDown") && locJs.includes("Escape"));
+for (const p of ["index","car-transport","bike-transport","pet-transfer","household-shifting","routes","contact"]) {
+  check(`location: picker script on ${p}`, html[p].includes("/assets/location.js"));
+  check(`location: pickup/delivery labels on ${p}`, html[p].includes("Pickup location") && html[p].includes("Delivery location"));
+}
+check("contact: google map embed lazy", html.contact.includes("google.com/maps?q=1423") && html.contact.includes("output=embed") && html.contact.includes('loading="lazy"'));
+check("contact: google directions link", html.contact.includes("google.com/maps/dir/?api=1&destination=1423"));
+check("contact: lucknow still call-for-address", html.contact.includes("Lucknow office") && html.contact.includes("for the address"));
+
+let lr2 = validateEnquiry({ ...good, pickup: "Naubasta, Kanpur, Uttar Pradesh 208021",
+  pickupLat: "26.449900", pickupLng: "80.331900",
+  deliveryLat: 28.6139, deliveryLng: 77.209 });
+check("location: valid coords accepted", !!lr2.data && lr2.data.pickupLat === "26.449900");
+const locUrl = whatsappUrl(lr2.data);
+const locText = decodeURIComponent(locUrl.split("text=")[1]);
+check("location: whatsapp has pickup maps link", locText.includes("Pickup on Google Maps: https://www.google.com/maps/search/?api=1&query=26.449900,80.331900"));
+check("location: whatsapp has delivery maps link", locText.includes("Delivery on Google Maps: https://www.google.com/maps/search/?api=1&query=28.613900,77.209000"));
+check("location: no maps links without coords", !decoded.includes("Google Maps"));
+check("location: out-of-India coords rejected", !!validateEnquiry({ ...good, pickupLat: "51.5074", pickupLng: "-0.1278" }).error);
+check("location: non-numeric coords rejected", !!validateEnquiry({ ...good, pickupLat: "abc", pickupLng: "80.3" }).error);
+check("location: half coords rejected", !!validateEnquiry({ ...good, pickupLat: "26.44" }).error);
+check("location: empty coords still fine (free-typed city)", !!validateEnquiry({ ...good, pickupLat: "", pickupLng: "" }).data);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

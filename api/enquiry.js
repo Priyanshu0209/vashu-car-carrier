@@ -30,8 +30,12 @@ export function validateEnquiry(input) {
     name: clean(input.name, 80),
     mobile: clean(input.mobile, 20).replace(/[\s-]/g, ""),
     service: clean(input.service, 40),
-    pickup: clean(input.pickup, 80),
-    delivery: clean(input.delivery, 80),
+    pickup: clean(input.pickup, 160),
+    delivery: clean(input.delivery, 160),
+    pickupLat: clean(input.pickupLat, 20),
+    pickupLng: clean(input.pickupLng, 20),
+    deliveryLat: clean(input.deliveryLat, 20),
+    deliveryLng: clean(input.deliveryLng, 20),
     date: clean(input.date, 20),
     details: clean(input.details, 600),
     website: clean(input.website, 100) // honeypot, humans leave it empty
@@ -49,6 +53,18 @@ export function validateEnquiry(input) {
   if (!SERVICES.includes(data.service)) return { error: "Please choose a service." };
   if (data.pickup.length < 2) return { error: "Please enter the pickup city." };
   if (data.delivery.length < 2) return { error: "Please enter the delivery city." };
+  // Optional map-picked coordinates: both-or-neither, inside India-ish bounds.
+  for (const side of ["pickup", "delivery"]) {
+    const latRaw = data[side + "Lat"], lngRaw = data[side + "Lng"];
+    if (!latRaw && !lngRaw) { data[side + "Lat"] = ""; data[side + "Lng"] = ""; continue; }
+    const lat = Number(latRaw), lng = Number(lngRaw);
+    if (!latRaw || !lngRaw || !Number.isFinite(lat) || !Number.isFinite(lng) ||
+        lat < 6 || lat > 38 || lng < 68 || lng > 98) {
+      return { error: "Selected " + side + " location looks incorrect. Please pick it again or type the city." };
+    }
+    data[side + "Lat"] = lat.toFixed(6);
+    data[side + "Lng"] = lng.toFixed(6);
+  }
   if (data.date && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
     return { error: "Please choose a valid date." };
   }
@@ -61,9 +77,17 @@ export function whatsappUrl(data) {
     "Name: " + data.name,
     "Mobile: " + data.mobile,
     "Service: " + data.service,
-    "Pickup city: " + data.pickup,
-    "Delivery city: " + data.delivery
+    "Pickup location: " + data.pickup,
+    "Delivery location: " + data.delivery
   ];
+  if (data.pickupLat && data.pickupLng) {
+    lines.push("Pickup on Google Maps: https://www.google.com/maps/search/?api=1&query=" +
+      data.pickupLat + "," + data.pickupLng);
+  }
+  if (data.deliveryLat && data.deliveryLng) {
+    lines.push("Delivery on Google Maps: https://www.google.com/maps/search/?api=1&query=" +
+      data.deliveryLat + "," + data.deliveryLng);
+  }
   if (data.date) lines.push("Preferred date: " + data.date);
   if (data.details) lines.push("Details: " + data.details);
   return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
