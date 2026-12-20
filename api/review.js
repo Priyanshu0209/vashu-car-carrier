@@ -171,7 +171,7 @@ export default async function handler(req, res) {
   if (req.method === "GET" && q.action === "list") {
     let stored = [];
     if (storageConfigured()) {
-      try { stored = await listApproved(); } catch { stored = []; }
+      try { stored = await listApproved(); } catch (e) { console.error("review listApproved failed:", e && e.message); stored = []; }
     }
     const seen = new Set();
     const reviews = [...stored, ...seedReviews.map(publicReview)]
@@ -229,7 +229,8 @@ export default async function handler(req, res) {
       }
       return res.status(200).send(resultPage("❌ Review reject ho gaya",
         "Review hata diya gaya hai, site par nahi aayega."));
-    } catch {
+    } catch (e) {
+      console.error("review decide failed:", e && e.message);
       return res.status(500).send(resultPage("Kuch gadbad ho gayi",
         "Dobara try karein, ya Priyanshu ko batayein."));
     }
@@ -247,7 +248,7 @@ export default async function handler(req, res) {
   result.data.receivedAt = new Date().toISOString();
   let stored = false;
   if (approvalConfigured()) {
-    try { await savePending(result.data); stored = true; } catch { stored = false; }
+    try { await savePending(result.data); stored = true; } catch (e) { console.error("review savePending failed:", e && e.message); stored = false; }
   }
   if (process.env.REVIEW_WEBHOOK_URL) {
     try {
