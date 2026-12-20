@@ -231,3 +231,44 @@ body.loc-modal-open{overflow:hidden}
 .map-embed iframe{width:100%;height:360px;border:1px solid var(--line);border-radius:var(--radius);display:block}
 .map-embed-note{margin:.6rem 0 0;color:#33454f}
 @media(max-width:640px){.loc-map{height:46dvh}.map-embed iframe{height:300px}}
+/* responsive: every platform (mobile / tablet / iPhone / Android / desktop) */
+html{-webkit-text-size-adjust:100%}
+img,svg,iframe{max-width:100%}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* 16px form text stops iPhone Safari auto-zoom on focus; 44px+ tap targets */
+.field input,.field select,.field textarea,.chat-form input,.loc-modal-input{
+  font-size:16px;min-height:48px}
+.field textarea{min-height:56px}
+input[type="date"]{-webkit-appearance:none;appearance:none;background:#fff}
+.btn{min-height:48px}
+.menu-btn{min-height:44px;padding:.55rem .95rem}
+.loc-map-btn{min-height:44px;padding:.55rem 1rem}
+.chat-close,.loc-modal-close{width:44px;height:44px;flex:0 0 44px}
+.chat-quick button{min-height:44px}
+.star-picker button{width:44px;height:44px}
+.loc-suggest li{min-height:44px;display:flex;align-items:center}
+.chat-launch{min-height:48px;bottom:calc(92px + env(safe-area-inset-bottom))}
+.chat-panel{bottom:calc(152px + env(safe-area-inset-bottom));
+  max-height:min(560px,calc(100vh - 190px));max-height:min(560px,calc(100dvh - 190px))}
+.loc-modal-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+.loc-map{height:min(380px,52vh);height:min(380px,52dvh)}
+@media(min-width:641px){
+  .chat-launch{bottom:calc(22px + env(safe-area-inset-bottom))}
+  .chat-panel{bottom:calc(84px + env(safe-area-inset-bottom));
+    max-height:min(580px,calc(100vh - 110px));max-height:min(580px,calc(100dvh - 110px))}
+}
+@media(max-width:640px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .sticky-actions{padding-left:max(.8rem,env(safe-area-inset-left));
+    padding-right:max(.8rem,env(safe-area-inset-right))}
+  .quote-card{padding:1.15rem 1rem 1.05rem}
+  .loc-modal-actions .btn{min-width:0}
+}
+@media(max-width:380px){
+  .brand span{letter-spacing:.06em}
+  .brand b{font-size:1.05rem}
+  .topbar{font-size:.84rem}
+  .hero h1{font-size:1.85rem}
+  .chat-launch{right:12px;padding:.75rem 1rem}
+  .chat-panel{right:12px}
+}

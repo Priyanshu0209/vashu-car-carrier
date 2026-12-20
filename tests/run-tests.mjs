@@ -246,5 +246,16 @@ check("pan-india framing: schema areaServed India", html.index.includes('"areaSe
 const chatSrc = readFileSync(new URL("../assets/chat-core.js", import.meta.url), "utf8");
 check("pan-india framing: chatbot anywhere-first all languages", chatSrc.includes("any city in India to any city in India") && chatSrc.includes("kisi bhi city se kisi bhi city tak") && chatSrc.includes("किसी भी शहर से किसी भी शहर तक") && !chatSrc.includes("Kanpur/Lucknow to anywhere"));
 
+
+const css = readFileSync(new URL("../assets/styles.css", import.meta.url), "utf8");
+check("responsive: viewport-fit cover on all pages", Object.values(html).every(h => h.includes("viewport-fit=cover")));
+check("responsive: 16px inputs (no iOS auto-zoom)", css.includes("font-size:16px;min-height:48px"));
+check("responsive: safe-area insets", css.includes("env(safe-area-inset-bottom)") && css.includes("env(safe-area-inset-left)"));
+check("responsive: dvh with vh fallback", css.includes("100dvh") && css.includes("100vh"));
+check("responsive: 44px tap targets", css.includes(".menu-btn{min-height:44px") && css.includes(".loc-map-btn{min-height:44px"));
+check("responsive: tap highlight + text-size adjust", css.includes("-webkit-tap-highlight-color") && css.includes("-webkit-text-size-adjust:100%"));
+check("location: leaflet CDN fallback", locJs.includes("cdn.jsdelivr.net/npm/leaflet@1.9.4"));
+check("location: search-unavailable state distinct", locJs.includes("Location search is unavailable"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

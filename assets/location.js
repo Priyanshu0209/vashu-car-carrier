@@ -85,15 +85,20 @@
     if (window.L) return Promise.resolve(window.L);
     if (leafletLoading) return leafletLoading;
     leafletLoading = new Promise(function (resolve, reject) {
-      var css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(css);
-      var js = document.createElement("script");
-      js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      js.onload = function () { resolve(window.L); };
-      js.onerror = function () { leafletLoading = null; reject(new Error("map failed to load")); };
-      document.head.appendChild(js);
+      var cdns = ["https://unpkg.com/leaflet@1.9.4/dist/",
+                  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/"];
+      (function tryCdn(i) {
+        if (i >= cdns.length) { leafletLoading = null; reject(new Error("map failed to load")); return; }
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = cdns[i] + "leaflet.css";
+        document.head.appendChild(css);
+        var js = document.createElement("script");
+        js.src = cdns[i] + "leaflet.js";
+        js.onload = function () { resolve(window.L); };
+        js.onerror = function () { tryCdn(i + 1); };
+        document.head.appendChild(js);
+      })(0);
     });
     return leafletLoading;
   }
@@ -266,14 +271,16 @@
       .then(function (items) { done(Array.isArray(items) ? items : []); })
       .catch(function (err) {
         if (err && err.name === "AbortError") return; // stale request
-        done([]);
+        done(null); // network/provider unavailable, distinct from "no match"
       });
   }
 
   function renderSuggestions(list, items, onPick) {
     list.innerHTML = "";
-    if (!items.length) {
-      list.innerHTML = '<li class="loc-suggest-empty">No match found — you can still type the location yourself.</li>';
+    if (!items || !items.length) {
+      list.innerHTML = '<li class="loc-suggest-empty">' + (items
+        ? "No match found — you can still type the location yourself."
+        : "Location search is unavailable right now — type the location yourself, or select it on the map.") + "</li>";
       list.hidden = false;
       return;
     }
@@ -379,7 +386,7 @@
       if (q.length < 3) { hideList(); return; }
       timer = setTimeout(function () {
         fetchPlaces(q, function (items) {
-          currentItems = items;
+          currentItems = items || [];
           renderSuggestions(list, items, pick);
           input.setAttribute("aria-expanded", "true");
         }, "field-" + idx);
