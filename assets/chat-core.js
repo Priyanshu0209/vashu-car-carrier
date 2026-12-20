@@ -89,6 +89,7 @@
       whatsapp: "WhatsApp is the fastest way to talk. Tap the button — we reply 24/7.",
       whatsappBtn: "Open WhatsApp",
       pet: "We transfer all types of pets, planned as per your requirement. First, please tell me the pickup city — from where should the pet be sent?",
+      move: "Sure — please tell me the pickup city, and we will confirm the details and price on call/WhatsApp before booking.",
       house: "Household shifting includes packing, loading, transport and unloading, all arranged by us. Please tell me the pickup city — from where is the house shifting?",
       bike: "Bike transport is available any city to any city across India. Please tell me the pickup city — from where should the bike be sent?",
       car: "Car transport is our speciality — any city in India to any city in India, pickup from your doorstep in every state. Please tell me the pickup city — from where should the car be sent?",
@@ -130,6 +131,7 @@
       whatsapp: "WhatsApp par baat karna sabse fast hai. Button dabaiye, hum 24/7 reply karte hain.",
       whatsappBtn: "WhatsApp kholo",
       pet: "Hum har type ke pet ka transfer karte hain, aapki requirement ke hisaab se plan karke. Pehle pickup city bata dijiye — pet kahan se bhejna hai?",
+      move: "Theek hai — pickup city bata dijiye, details aur price booking se pehle call/WhatsApp par confirm kar denge.",
       house: "Household shifting me packing, loading, transport aur unloading sab arrange hota hai. Pickup city bata dijiye — ghar kahan se shift karna hai?",
       bike: "Bike transport India me kisi bhi city se kisi bhi city tak hota hai. Pickup city bata dijiye — bike kahan se bhejni hai?",
       car: "Car transport humari khaasiyat hai — India me kisi bhi city se kisi bhi city tak, har state me aapke ghar se pickup. Pickup city bata dijiye — car kahan se bhejni hai?",
@@ -171,6 +173,7 @@
       whatsapp: "WhatsApp पर बात करना सबसे तेज़ है। बटन दबाइए, हम 24/7 जवाब देते हैं।",
       whatsappBtn: "WhatsApp खोलें",
       pet: "हम हर तरह के pet का transfer करते हैं, आपकी ज़रूरत के हिसाब से योजना बनाकर। पहले पिकअप शहर बताइए — pet कहाँ से भेजना है?",
+      move: "ठीक है — पिकअप शहर बताइए, details और price booking से पहले call/WhatsApp पर confirm कर देंगे।",
       house: "घर की shifting में packing, loading, transport और unloading सब हम arrange करते हैं। पिकअप शहर बताइए — घर कहाँ से shift करना है?",
       bike: "Bike transport भारत में किसी भी शहर से किसी भी शहर तक होता है। पिकअप शहर बताइए — bike कहाँ से भेजनी है?",
       car: "Car transport हमारी ख़ासियत है — भारत में किसी भी शहर से किसी भी शहर तक, हर राज्य में आपके घर से pickup। पिकअप शहर बताइए — car कहाँ से भेजनी है?",
@@ -266,9 +269,12 @@
 
     // Route in one message, e.g. "car Kanpur se Delhi bhejni hai" / "Delhi to Mumbai".
     if (!state.step) {
-      var svc = hasWord(t,["pet","kutta","dog","billi","cat"]) ? "Pet Transfer" :
+      var svc = has(t,["office shifting","office shift","office move"]) ? "Office Shifting" :
+        has(t,["commercial goods","commercial","goods transport","saman bhejna"]) ? "Commercial Goods" :
+        has(t,["furniture","heavy item","sofa","almirah"]) ? "Furniture / Heavy Items" :
+        hasWord(t,["pet","kutta","dog","billi","cat"]) ? "Pet Transfer" :
         hasWord(t,["bike","motorcycle","scooter"]) ? "Bike Transport" :
-        has(t,["ghar","house","shifting","household","furniture"]) ? "Household Shifting" :
+        has(t,["ghar","house","shifting","household"]) ? "Household Shifting" :
         hasWord(t,["car","gaadi","gadi","vehicle"]) ? "Car Transport" : null;
       var words = t.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
       var stop = {car:1,bike:1,pet:1,ghar:1,house:1,shifting:1,bhejni:1,bhejna:1,bhej:1,hai:1,hain:1,mera:1,meri:1,mujhe:1,price:1,kitna:1,kitne:1,lagega:1,transport:1,transfer:1,from:1,please:1,want:1,need:1,move:1,shift:1};
@@ -324,7 +330,13 @@ return withLinks({ text: L.whatsapp, state: state }, contactLinks(L));
       state.service = "Pet Transfer"; state.step = "pickup";
       return { text: L.pet, state: state };
     }
-    if (has(t, ["ghar", "house", "shifting", "saman", "household", "packers", "furniture", "घर", "सामान"])) {
+    if (has(t, ["office shifting", "office shift", "office move", "commercial goods", "commercial", "furniture", "heavy item", "sofa", "almirah"])) {
+      state.service = has(t, ["office shifting", "office shift", "office move"]) ? "Office Shifting" :
+        has(t, ["commercial"]) ? "Commercial Goods" : "Furniture / Heavy Items";
+      state.step = "pickup";
+      return { text: L.move, state: state };
+    }
+    if (has(t, ["ghar", "house", "shifting", "saman", "household", "packers", "घर", "सामान"])) {
       state.service = "Household Shifting"; state.step = "pickup";
       return { text: L.house, state: state };
     }

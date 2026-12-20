@@ -15,7 +15,7 @@ import seedReviews from "../lib/seed-reviews.js";
 
 const OWNER_WHATSAPP = "919305032260";
 const SITE = "https://vashucarcarrier.in";
-const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Other"];
+const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Office Shifting", "Furniture / Heavy Items", "Commercial Goods", "Other / Something Else", "Other"];
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const hits = new Map();

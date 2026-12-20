@@ -6,7 +6,7 @@ import { makeId } from "./enquiry.js";
 
 const OWNER_WHATSAPP = "919305032260";
 const OWNER_EMAIL = "vashucarcarrier@gmail.com";
-const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Other"];
+const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Office Shifting", "Furniture / Heavy Items", "Commercial Goods", "Other / Something Else", "Other"];
 const TYPES = ["Delay in pickup/delivery", "Damage to goods/vehicle", "Price or payment issue",
   "Staff behaviour", "Booking change/cancellation", "Other"];
 

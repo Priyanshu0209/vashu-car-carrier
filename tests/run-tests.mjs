@@ -327,11 +327,11 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220o") && html.index.includes("styles.css?v=20261220s"));
+check("asset version bumped", html.index.includes("app.js?v=20261220p") && html.index.includes("styles.css?v=20261220s"));
 check("hamburger menu icon", Object.values(html).every(h => h.includes('aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>')) && css.includes(".menu-btn.open span:nth-child(1)"));
 check("menu top sheet: overlay+card links+call/wa+esc+chat hidden", appJs.includes("menu-drawer") && appJs.includes("drawer-link") && appJs.includes("--menu-top") && css.includes("translateY(-112%)") && appJs.includes("Escape") && appJs.includes("Call Now") && css.includes(".menu-overlay.open") && css.includes(".drawer-link.active") && css.includes("body.menu-open .chat-launch"));
 check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));
-check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220k") && appJs.includes("Loading chat"));
+check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220p") && appJs.includes("Loading chat"));
 check("speed: map facade handler in app.js", appJs.includes("data-map-src") && appJs.includes("createElement(\"iframe\")"));
 
 // ---- logo ----
@@ -461,5 +461,9 @@ check("gallery on home", html.index.includes('id="gallery"') && html.index.inclu
 check("gallery videos tap-to-play", (html.index.match(/preload="none"/g)||[]).length>=2 && !html.index.includes("autoplay"));
 check("gallery on car transport", html["car-transport"].includes('id="gallery"'));
 
+
+// ---- extra move options ----
+check("office/furniture/commercial options on home form", ["Office Shifting","Furniture / Heavy Items","Commercial Goods","Other / Something Else"].every(o=>html.index.includes("<option>"+o+"</option>")));
+check("extra options on support+reviews", html.support.includes("Office Shifting") && html.reviews.includes("Commercial Goods"));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

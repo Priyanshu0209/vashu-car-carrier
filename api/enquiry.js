@@ -19,7 +19,7 @@ export function makeId(prefix) {
   return prefix + "-" + ymd + "-" + rand;
 }
 
-const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Other"];
+const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Office Shifting", "Furniture / Heavy Items", "Commercial Goods", "Other / Something Else", "Other"];
 
 // Best-effort in-memory rate limit (per warm serverless instance).
 const hits = new Map();

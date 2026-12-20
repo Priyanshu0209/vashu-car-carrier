@@ -266,7 +266,7 @@
       if (chatState === 1) return;
       chatState = 1;
       if (openAfter) chatLaunch.innerHTML = '<span class="chat-dot" aria-hidden="true"></span>Loading chat\u2026';
-      loadScript("/assets/chat-core.js?v=20261220k", function () {
+      loadScript("/assets/chat-core.js?v=20261220p", function () {
         loadScript("/assets/chat.js?v=20261220k", function () {
           chatState = 2;
           chatLaunch.innerHTML = chatLabel;
