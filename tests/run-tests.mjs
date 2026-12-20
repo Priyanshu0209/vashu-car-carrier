@@ -327,7 +327,8 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220l") && html.index.includes("styles.css?v=20261220p"));
+check("asset version bumped", html.index.includes("app.js?v=20261220m") && html.index.includes("styles.css?v=20261220q"));
+check("hamburger menu icon", Object.values(html).every(h => h.includes('aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>')) && css.includes(".menu-btn.open span:nth-child(1)"));
 check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));
 check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220k") && appJs.includes("Loading chat"));
 check("speed: map facade handler in app.js", appJs.includes("data-map-src") && appJs.includes("createElement(\"iframe\")"));

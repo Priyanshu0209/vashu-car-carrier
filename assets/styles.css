@@ -361,3 +361,14 @@ img,video,svg{max-width:100%}
 .move-card:hover .icon.move-art svg{transform:scale(1.04)}
 .move-card .icon.move-art svg{transition:transform .25s ease}
 @media(max-width:420px){.move-card .icon.move-art{height:112px}.move-card .icon.move-art svg{height:102px}}
+
+/* hamburger menu button — 3 lines, animates to X */
+.menu-btn{width:44px;height:44px;min-width:44px;padding:0;border-radius:12px;background:#fff;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(18,58,77,.10);transition:border-color .18s,box-shadow .18s}
+.menu-btn span{display:block;width:22px;height:2.5px;border-radius:999px;background:var(--navy);transition:transform .25s ease,opacity .2s ease}
+.menu-btn:hover{border-color:var(--orange);box-shadow:0 6px 16px rgba(232,106,23,.22)}
+.menu-btn:focus-visible{outline:3px solid rgba(232,106,23,.45);outline-offset:2px}
+.menu-btn.open span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.menu-btn.open span:nth-child(2){opacity:0;transform:scaleX(.3)}
+.menu-btn.open span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+@media(max-width:1080px){.menu-btn{display:flex}}
+@media(max-width:1080px){.menu-btn{margin-left:auto}.nav{gap:.6rem}}
