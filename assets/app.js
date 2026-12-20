@@ -169,14 +169,10 @@
     });
   }
 
-  // Share + back-to-top floating tools (left side, clear of chat launcher)
+  // Back-to-top floating tool (left side, clear of chat launcher)
   var tools = document.createElement("div");
   tools.className = "float-tools";
   tools.innerHTML =
-    '<button type="button" class="share-site" aria-label="Share this website" title="Share">' +
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-    '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/>' +
-    '<path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/></svg></button>' +
     '<button type="button" class="to-top" aria-label="Back to top" title="Back to top">' +
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">' +
     '<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>';
