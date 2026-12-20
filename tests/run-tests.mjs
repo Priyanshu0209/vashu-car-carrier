@@ -105,7 +105,7 @@ check("adsense id empty by default", cfg.includes('adsensePublisherId: ""'));
 const schemaOk = (() => { try {
   const m = html.index.match(/application\/ld\+json">([^<]+)</);
   const j = JSON.parse(m[1]);
-  return j["@type"] === "MovingCompany" && j.telephone.includes("9305032260");
+  return j["@type"] === "MovingCompany" && JSON.stringify(j.telephone).includes("9305032260");
 } catch { return false; } })();
 check("JSON-LD schema valid with real phone", schemaOk);
 
@@ -256,6 +256,24 @@ check("responsive: 44px tap targets", css.includes(".menu-btn{min-height:44px") 
 check("responsive: tap highlight + text-size adjust", css.includes("-webkit-tap-highlight-color") && css.includes("-webkit-text-size-adjust:100%"));
 check("location: leaflet CDN fallback", locJs.includes("cdn.jsdelivr.net/npm/leaflet@1.9.4"));
 check("location: search-unavailable state distinct", locJs.includes("Location search is unavailable"));
+
+// ---- Phone fixes: third number, chat, speed, cache ----
+check("third number on every page", Object.values(html).every(h => h.includes("70684 32513") && h.includes("tel:+917068432513")));
+check("third number in schema array", html.index.includes('"+91-7068432513"'));
+check("third number on contact card", html.contact.includes("All three numbers work"));
+const chatJs = readFileSync(new URL("../assets/chat.js", import.meta.url), "utf8");
+const appJs = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+check("chat: no keyboard pop on phones", chatJs.includes("window.innerWidth > 768"));
+check("chat: typing indicator + error guard", chatJs.includes("typing") && chatJs.includes("catch (e)"));
+check("chat: keyboard-aware panel", chatJs.includes("visualViewport"));
+check("chat: route in one message", chat.replyFor("car Kanpur se Delhi bhejni hai", {}).text.includes("Kanpur \u2192 Delhi"));
+check("chat: carrier does not trigger car", !chat.replyFor("carrier company hai kya", {}).state.step);
+check("chat: call answer lists three numbers", chat.replyFor("call now", {}).text.includes("70684 32513"));
+check("speed: scripts deferred + versioned", Object.values(html).every(h => !/<script src="\/assets/.test(h)) && html.index.includes("styles.css?v=") && html.index.includes("chat.js?v="));
+check("speed: nav prefetch on touch", appJs.includes("prefetch") && appJs.includes("touchstart"));
+check("speed: no smooth-scroll delay", css.includes("html{scroll-behavior:auto}"));
+check("speed: reviews.js only where needed", !html.about.includes("reviews.js") && html.reviews.includes("reviews.js"));
+check("html: no duplicate ids on home", (() => { const ids=[...html.index.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]); return new Set(ids).size===ids.length; })());
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

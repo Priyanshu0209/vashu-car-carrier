@@ -7,6 +7,7 @@
   var WA_NUMBER = "919305032260";
   var PHONE = "+91 93050 32260";
   var PHONE2 = "+91 88999 96680";
+  var PHONE3 = "+91 70684 32513";
 
   var QUICK = ["Get price", "Book transport", "Pet transfer", "House shifting", "Talk on WhatsApp", "Call now"];
 
@@ -67,8 +68,8 @@
           "Tap the button below — your details will be ready in WhatsApp.";
       },
       handoffBtn: "Send on WhatsApp & get price",
-      call: "You can call us any time — enquiries are open 24/7.\n" + PHONE + "\n" + PHONE2 +
-        "\nBoth numbers work for calls and WhatsApp.",
+      call: "You can call us any time — enquiries are open 24/7.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+        "\nAll three numbers work for calls and WhatsApp.",
       callBtn: "Call " + PHONE,
       whatsapp: "WhatsApp is the fastest way to talk. Tap the button — we reply 24/7.",
       whatsappBtn: "Open WhatsApp",
@@ -99,8 +100,8 @@
           "Neeche button dabaiye, aapki details WhatsApp me ready milengi.";
       },
       handoffBtn: "WhatsApp par bhejo aur price pao",
-      call: "Aap humein kabhi bhi call kar sakte hain — enquiry 24/7 open hai.\n" + PHONE + "\n" + PHONE2 +
-        "\nDono number par call aur WhatsApp dono chalta hai.",
+      call: "Aap humein kabhi bhi call kar sakte hain — enquiry 24/7 open hai.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+        "\nTeeno number par call aur WhatsApp dono chalta hai.",
       callBtn: "Call karo " + PHONE,
       whatsapp: "WhatsApp par baat karna sabse fast hai. Button dabaiye, hum 24/7 reply karte hain.",
       whatsappBtn: "WhatsApp kholo",
@@ -131,8 +132,8 @@
           "नीचे बटन दबाइए, आपकी जानकारी WhatsApp में तैयार मिलेगी।";
       },
       handoffBtn: "WhatsApp पर भेजें और कीमत जानें",
-      call: "आप हमें कभी भी call कर सकते हैं — पूछताछ 24/7 खुली है।\n" + PHONE + "\n" + PHONE2 +
-        "\nदोनों नंबर पर call और WhatsApp दोनों चलता है।",
+      call: "आप हमें कभी भी call कर सकते हैं — पूछताछ 24/7 खुली है।\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+        "\nतीनों नंबर पर call और WhatsApp दोनों चलता है।",
       callBtn: "Call करें " + PHONE,
       whatsapp: "WhatsApp पर बात करना सबसे तेज़ है। बटन दबाइए, हम 24/7 जवाब देते हैं।",
       whatsappBtn: "WhatsApp खोलें",
@@ -191,6 +192,43 @@
       };
     }
 
+
+    // Route in one message, e.g. "car Kanpur se Delhi bhejni hai" / "Delhi to Mumbai".
+    if (!state.step) {
+      var svc = hasWord(t,["pet","kutta","dog","billi","cat"]) ? "Pet Transfer" :
+        hasWord(t,["bike","motorcycle","scooter"]) ? "Bike Transport" :
+        has(t,["ghar","house","shifting","household","furniture"]) ? "Household Shifting" :
+        hasWord(t,["car","gaadi","gadi","vehicle"]) ? "Car Transport" : null;
+      var words = t.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+      var stop = {car:1,bike:1,pet:1,ghar:1,house:1,shifting:1,bhejni:1,bhejna:1,bhej:1,hai:1,hain:1,mera:1,meri:1,mujhe:1,price:1,kitna:1,kitne:1,lagega:1,transport:1,transfer:1,from:1,please:1,want:1,need:1,move:1,shift:1};
+      var at = -1;
+      var fromAt = words.indexOf("from");
+      for (var i = 1; i < words.length - 1; i++) {
+        if (words[i] === "se") { at = i; break; }
+        if (words[i] === "to" && fromAt !== -1 && i > fromAt) { at = i; break; }
+        if (words[i] === "to" && !stop[words[i - 1]] && !stop[words[i + 1]]) { at = i; break; }
+      }
+      if (svc && at > 0) {
+        var before = words.slice(Math.max(0, at - 2), at).filter(function (w) { return !stop[w]; });
+        var after = [];
+        for (var j = at + 1; j < words.length && after.length < 2; j++) {
+          if (stop[words[j]]) break;
+          after.push(words[j]);
+        }
+        var cap = function (a) {
+          return a.join(" ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        };
+        var p = cap(before.slice(-2)), d = cap(after);
+        if (p.length > 1 && d.length > 1 && p !== d) {
+          state.service = svc; state.pickup = p; state.delivery = d; state.step = null;
+          var sum = "Hello Vashu Car Carrier, I want a price quote.\nService: " + svc +
+            "\nPickup city: " + p + "\nDelivery city: " + d;
+          return { text: L.handoff(svc, p, d),
+            link: { label: L.handoffBtn, url: waLink(sum) }, state: state };
+        }
+      }
+    }
+
     if (has(t, ["call now", "call karo", "phone", "number", "contact", "sampark", "फ़ोन", "फोन", "नंबर"])) {
       return { text: L.call, link: { label: L.callBtn, url: "tel:+919305032260" }, state: state };
     }
@@ -198,7 +236,7 @@
       return { text: L.whatsapp,
         link: { label: L.whatsappBtn, url: waLink("Hello Vashu Car Carrier, I want a price quote.") }, state: state };
     }
-    if (has(t, ["pet", "kutta", "dog", "billi", "cat", "janwar", "puppy", "कुत्ता", "बिल्ली", "जानवर"])) {
+    if (hasWord(t, ["pet", "kutta", "dog", "billi", "cat", "janwar", "puppy"]) || has(t, ["कुत्ता", "बिल्ली", "जानवर"])) {
       state.service = "Pet Transfer"; state.step = "pickup";
       return { text: L.pet, state: state };
     }
@@ -210,7 +248,7 @@
       state.service = "Bike Transport"; state.step = "pickup";
       return { text: L.bike, state: state };
     }
-    if (has(t, ["car", "gaadi", "gadi", "vehicle", "car bhejni", "car transport", "कार", "गाड़ी"])) {
+    if (hasWord(t, ["car", "gaadi", "gadi", "vehicle"]) || has(t, ["कार", "गाड़ी"])) {
       state.service = "Car Transport"; state.step = "pickup";
       return { text: L.car, state: state };
     }

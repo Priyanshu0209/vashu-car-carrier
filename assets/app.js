@@ -8,8 +8,34 @@
     menuBtn.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.textContent = open ? "Close" : "Menu";
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target && e.target.tagName === "A") {
+        nav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "Menu";
+      }
     });
   }
+
+  // Prefetch internal pages the moment a finger/mouse touches a link,
+  // so moving between sections feels instant on phones.
+  var prefetched = {};
+  function prefetch(href) {
+    if (!href || prefetched[href]) return;
+    prefetched[href] = 1;
+    var l = document.createElement("link");
+    l.rel = "prefetch";
+    l.href = href;
+    document.head.appendChild(l);
+  }
+  document.querySelectorAll('nav.main a[href^="/"], .brand[href^="/"]').forEach(function (a) {
+    var href = a.getAttribute("href");
+    a.addEventListener("touchstart", function () { prefetch(href); }, { passive: true });
+    a.addEventListener("pointerenter", function () { prefetch(href); });
+    a.addEventListener("focus", function () { prefetch(href); });
+  });
 
   // Current year in footer
   document.querySelectorAll("[data-year]").forEach(function (el) {
