@@ -36,23 +36,72 @@
     }
   });
 
-  // Mobile menu
+  // Mobile menu — side drawer (slides from right) with card-style links.
+  // Built from the existing desktop nav so pages need no extra markup.
   var menuBtn = document.querySelector(".menu-btn");
   var nav = document.querySelector("nav.main");
   if (menuBtn && nav) {
-    menuBtn.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
+    var ICONS = {
+      "/": '<path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/>',
+      "/car-transport": '<path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16M4 16h16M4 16v3h2.5M20 16v3h-2.5M7 19a1.8 1.8 0 1 0 0-.01M17 19a1.8 1.8 0 1 0 0-.01M9.5 12.5h5"/>',
+      "/pet-transfer": '<circle cx="7" cy="8" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="1.8"/><path d="M12 11c3 0 5.5 2.4 5.5 5 0 1.8-1.4 3-3.2 3-1 0-1.5-.4-2.3-.4s-1.3.4-2.3.4C7.9 19 6.5 17.8 6.5 16c0-2.6 2.5-5 5.5-5z"/>',
+      "/household-shifting": '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
+      "/routes": '<circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8 17.5C12 15 8 10 15.8 6.6" stroke-dasharray="3.2 3"/>',
+      "/reviews": '<path d="M12 4l2.3 4.9 5.4.7-4 3.7 1 5.3-4.7-2.6-4.7 2.6 1-5.3-4-3.7 5.4-.7z"/>',
+      "/about": '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.01"/>',
+      "/contact": '<path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a1.8 1.8 0 0 1-2 1.8C10.5 20 4 13.5 3.2 6A1.8 1.8 0 0 1 5 4z"/>'
+    };
+    var linksHtml = "";
+    nav.querySelectorAll("a").forEach(function (a) {
+      var href = a.getAttribute("href");
+      var active = a.getAttribute("aria-current") === "page";
+      linksHtml += '<a class="drawer-link' + (active ? " active" : "") + '" href="' + href + '"' +
+        (active ? ' aria-current="page"' : "") + '><span class="drawer-ico" aria-hidden="true">' +
+        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+        (ICONS[href] || ICONS["/about"]) + '</svg></span><span class="drawer-label">' + a.textContent.trim() +
+        '</span><span class="drawer-arrow" aria-hidden="true">›</span></a>';
+    });
+    var overlay = document.createElement("div");
+    overlay.className = "menu-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    var drawer = document.createElement("aside");
+    drawer.className = "menu-drawer";
+    drawer.setAttribute("aria-label", "Menu");
+    drawer.setAttribute("aria-hidden", "true");
+    drawer.innerHTML =
+      '<div class="drawer-head"><a class="drawer-brand" href="/">' +
+      '<img src="/assets/logo-mark.svg?v=20261220k" alt="" width="40" height="40">' +
+      '<span><b>Vashu Car Carrier</b><span>Any city to any city</span></span></a>' +
+      '<button type="button" class="drawer-close" aria-label="Close menu">✕</button></div>' +
+      '<nav class="drawer-links" aria-label="Mobile">' + linksHtml + "</nav>" +
+      '<div class="drawer-foot"><a class="btn btn-call" href="tel:+919305032260">Call Now</a>' +
+      '<a class="btn btn-wa" href="https://wa.me/919305032260?text=Hello%20Vashu%20Car%20Carrier%2C%20I%20want%20a%20price%20quote." target="_blank" rel="noopener">WhatsApp</a>' +
+      '<p>24/7 enquiry · +91 93050 32260</p></div>';
+    document.body.appendChild(overlay);
+    document.body.appendChild(drawer);
+    var closeBtn = drawer.querySelector(".drawer-close");
+
+    function setMenu(open) {
+      document.body.classList.toggle("menu-open", open);
+      drawer.classList.toggle("open", open);
+      overlay.classList.toggle("open", open);
+      drawer.setAttribute("aria-hidden", open ? "false" : "true");
       menuBtn.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       menuBtn.setAttribute("aria-label", open ? "Close menu" : "Menu");
+      if (open) closeBtn.focus();
+      else menuBtn.focus();
+    }
+    menuBtn.addEventListener("click", function () {
+      setMenu(!drawer.classList.contains("open"));
     });
-    nav.addEventListener("click", function (e) {
-      if (e.target && e.target.tagName === "A") {
-        nav.classList.remove("open");
-        menuBtn.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.setAttribute("aria-label", "Menu");
-      }
+    closeBtn.addEventListener("click", function () { setMenu(false); });
+    overlay.addEventListener("click", function () { setMenu(false); });
+    drawer.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && drawer.classList.contains("open")) setMenu(false);
     });
   }
 
