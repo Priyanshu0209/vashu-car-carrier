@@ -5,6 +5,7 @@ import health from "../api/health.js";
 import { validateReview, reviewWhatsappUrl } from "../api/review.js";
 import "../assets/chat-core.js";
 const chat = globalThis.VCCChat;
+const chatSrc2 = readFileSync(new URL("../assets/chat-core.js", import.meta.url), "utf8");
 
 let pass = 0, fail = 0;
 function check(name, cond) {
@@ -79,7 +80,7 @@ check("home mentions both owners", html.index.includes("Harsh Dixit") && html.in
 check("home mentions 50% advance", html.index.includes("50% advance"));
 check("home mentions 20+ years", html.index.includes("20+"));
 check("kanpur address present", html.contact.includes("Hanumant Vihar") && html.contact.includes("208021"));
-check("lucknow address not invented", html.contact.includes("call") && !/Lucknow, Uttar Pradesh 226\d{3}/.test(html.contact));
+check("lucknow address present, no invented PIN", html.contact.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow") && !/Lucknow[^<]{0,40}226\d{3}/.test(html.contact));
 check("ad slots present but empty of fake ads", html.index.includes("ad-slot") && !html.index.includes("ca-pub-"));
 
 // internal links resolve to pages
@@ -159,7 +160,8 @@ check("chat: booking 50% advance", cr.text.includes("50%"));
 cr = chat.replyFor("insurance hai kya", {});
 check("chat: insurance honest answer", cr.text.includes("WhatsApp") && !cr.text.includes("included"));
 cr = chat.replyFor("office kahan hai", {});
-check("chat: offices answer", cr.text.includes("Kanpur") && cr.text.includes("Lucknow"));
+check("chat: offices answer with lucknow address", cr.text.includes("Kanpur") && cr.text.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow"));
+check("chat: lucknow address all languages", chatSrc2.includes("Lucknow (E-4/447") && (chatSrc2.match(/E-4\/447/g) || []).length >= 3);
 cr = chat.replyFor("call now", {});
 check("chat: call now gives numbers", cr.text.includes("93050 32260") && cr.link.url.startsWith("tel:"));
 cr = chat.replyFor("documents kya lagenge", {});
@@ -209,7 +211,10 @@ for (const p of ["index","car-transport","bike-transport","pet-transfer","househ
 }
 check("contact: google map embed lazy", html.contact.includes("google.com/maps?q=1423") && html.contact.includes("output=embed") && html.contact.includes('loading="lazy"'));
 check("contact: google directions link", html.contact.includes("google.com/maps/dir/?api=1&destination=1423"));
-check("contact: lucknow still call-for-address", html.contact.includes("Lucknow office") && html.contact.includes("for the address"));
+check("contact: lucknow address + map + directions", html.contact.includes("E-4/447") && html.contact.includes("google.com/maps?q=E-4%2F447") && html.contact.includes("destination=E-4%2F447"));
+check("lucknow: no call-for-address anywhere", !Object.values(html).join("").includes("call for the address") && !Object.values(html).join("").includes("call us for the address"));
+check("lucknow: address in footer/about/faq", html.index.includes("Lucknow office: E-4/447") && html.about.includes("Lucknow office:</b> E-4/447") && html.faq.includes("Lucknow office is at E-4/447"));
+check("lucknow: schema department address", html.index.includes('"department"') && html.index.includes("Maan Sarovar Yojna") && html.index.includes('"addressLocality": "Lucknow"'));
 
 let lr2 = validateEnquiry({ ...good, pickup: "Naubasta, Kanpur, Uttar Pradesh 208021",
   pickupLat: "26.449900", pickupLng: "80.331900",

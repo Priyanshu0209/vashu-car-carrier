@@ -59,7 +59,7 @@ building the WhatsApp link in the browser, so no enquiry is ever lost.
 
 ## Pending details to fill in later
 
-- Lucknow office street address (site currently says "call for the address")
+- Lucknow office PIN code (address published: E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow — PIN not yet provided)
 - Business email address
 - GST number (only if the owners want it displayed)
 - Real photos of vehicles/team/offices and a logo file, if available
