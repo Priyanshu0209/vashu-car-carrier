@@ -330,3 +330,8 @@ form.complaint-form,form.callback-form{display:grid;gap:.8rem}
 .booking-id{font-size:1.15rem;letter-spacing:.06em;color:var(--navy)}
 .copy-id{border:0;background:var(--navy);color:#fff;border-radius:999px;padding:.3rem .8rem;
   font-weight:700;cursor:pointer;min-height:36px}
+
+.map-facade{width:100%;height:360px;border:1px dashed var(--line);border-radius:var(--radius);background:linear-gradient(160deg,#eef4f8,#e2ecf3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;cursor:pointer;font:inherit;color:#33454f;padding:1rem;text-align:center}
+.map-facade b{font-size:1.05rem;color:var(--ink,#123)}
+.map-facade-pin{font-size:2rem;line-height:1}
+@media(max-width:640px){.map-facade{height:300px}}

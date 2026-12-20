@@ -212,9 +212,9 @@ for (const p of ["index","car-transport","bike-transport","pet-transfer","househ
   check(`location: picker script on ${p}`, html[p].includes("/assets/location.js"));
   check(`location: pickup/delivery labels on ${p}`, html[p].includes("Pickup location") && html[p].includes("Delivery location"));
 }
-check("contact: google map embed lazy", html.contact.includes("google.com/maps?q=1423") && html.contact.includes("output=embed") && html.contact.includes('loading="lazy"'));
+check("contact: map click-to-load facade, no iframe initially", !html.contact.includes("<iframe") && html.contact.includes("data-map-src") && html.contact.includes("Tap to load Kanpur office map") && html.contact.includes("Tap to load Lucknow office map"));
 check("contact: google directions link", html.contact.includes("google.com/maps/dir/?api=1&destination=1423"));
-check("contact: lucknow address + map + directions", html.contact.includes("E-4/447") && html.contact.includes("google.com/maps?q=E-4%2F447") && html.contact.includes("destination=E-4%2F447"));
+check("contact: lucknow address + map facade + directions", html.contact.includes("E-4/447") && html.contact.includes("google.com/maps?q=E-4%2F447") && html.contact.includes("226012") && html.contact.includes("destination=E-4%2F447"));
 check("lucknow: no call-for-address anywhere", !Object.values(html).join("").includes("call for the address") && !Object.values(html).join("").includes("call us for the address"));
 check("lucknow: address in footer/about/faq", html.index.includes("Lucknow office: E-4/447") && html.about.includes("Lucknow office:</b> E-4/447") && html.faq.includes("Lucknow office is at E-4/447"));
 check("lucknow: schema department address + postalCode", html.index.includes('"department"') && html.index.includes("Maan Sarovar Yojna") && html.index.includes('"addressLocality": "Lucknow"') && html.index.includes('"postalCode": "226012"'));
@@ -281,7 +281,7 @@ check("chat: keyboard-aware panel", chatJs.includes("visualViewport"));
 check("chat: route in one message", chat.replyFor("car Kanpur se Delhi bhejni hai", {}).text.includes("Kanpur \u2192 Delhi"));
 check("chat: carrier does not trigger car", !chat.replyFor("carrier company hai kya", {}).state.step);
 check("chat: call answer lists three numbers", chat.replyFor("call now", {}).text.includes("70684 32513"));
-check("speed: scripts deferred + versioned", Object.values(html).every(h => !/<script src="\/assets/.test(h)) && html.index.includes("styles.css?v=") && html.index.includes("chat.js?v="));
+check("speed: scripts deferred + versioned", Object.values(html).every(h => !/<script src="\/assets/.test(h)) && html.index.includes("styles.css?v=") && html.index.includes("app.js?v="));
 check("speed: nav prefetch on touch", appJs.includes("prefetch") && appJs.includes("touchstart"));
 check("speed: no smooth-scroll delay", css.includes("html{scroll-behavior:auto}"));
 check("speed: reviews.js only where needed", !html.about.includes("reviews.js") && html.reviews.includes("reviews.js"));
@@ -314,7 +314,10 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220i") && html.index.includes("styles.css?v=20261220i"));
+check("asset version bumped", html.index.includes("app.js?v=20261220j") && html.index.includes("styles.css?v=20261220j"));
+check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));
+check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220j") && appJs.includes("Loading chat"));
+check("speed: map facade handler in app.js", appJs.includes("data-map-src") && appJs.includes("createElement(\"iframe\")"));
 
 // ---- logo ----
 const asset = f => new URL("../assets/" + f, import.meta.url);
@@ -324,7 +327,7 @@ const markSvg = readFileSync(asset("logo-mark.svg"), "utf8");
 const lockupSvg = readFileSync(asset("logo.svg"), "utf8");
 check("logo mark is original V-road design", markSvg.includes("#e86a17") && markSvg.includes("stroke-dasharray"));
 check("logo lockup has wordmark + tagline", lockupSvg.includes("VASHU") && lockupSvg.includes("CAR CARRIER") && lockupSvg.includes("Any city to any city in India"));
-check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220i"')));
+check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220j"')));
 check("footer logo on all pages", pages.every(p => html[p].includes('class="foot-logo"')));
 check("favicon + apple icon on all pages", pages.every(p =>
   html[p].includes("/assets/favicon.svg") && html[p].includes("/assets/favicon.ico") && html[p].includes("/assets/apple-touch-icon.png")));

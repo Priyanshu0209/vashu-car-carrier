@@ -214,4 +214,50 @@
   document.querySelectorAll(".share-site").forEach(function (b) {
     b.addEventListener("click", shareSite);
   });
+
+  // Lazy chatbot: chat-core.js + chat.js load only when the user taps
+  // "Chat with us" (or touches/hovers the button), so pages like Terms and
+  // Privacy open without downloading ~34KB of chat code.
+  var chatLaunch = document.querySelector(".chat-launch");
+  if (chatLaunch) {
+    var chatState = 0; // 0 idle, 1 loading, 2 ready
+    var chatLabel = chatLaunch.innerHTML;
+    function loadScript(src, done) {
+      var sc = document.createElement("script");
+      sc.src = src; sc.onload = done; sc.onerror = done;
+      document.body.appendChild(sc);
+    }
+    function loadChat(openAfter) {
+      if (chatState === 2) { if (openAfter) chatLaunch.click(); return; }
+      if (chatState === 1) return;
+      chatState = 1;
+      if (openAfter) chatLaunch.innerHTML = '<span class="chat-dot" aria-hidden="true"></span>Loading chat\u2026';
+      loadScript("/assets/chat-core.js?v=20261220j", function () {
+        loadScript("/assets/chat.js?v=20261220j", function () {
+          chatState = 2;
+          chatLaunch.innerHTML = chatLabel;
+          if (openAfter) chatLaunch.click();
+        });
+      });
+    }
+    chatLaunch.addEventListener("click", function (e) {
+      if (chatState !== 2) { e.preventDefault(); e.stopImmediatePropagation(); loadChat(true); }
+    }, true);
+    chatLaunch.addEventListener("touchstart", function () { loadChat(false); }, { passive: true });
+    chatLaunch.addEventListener("pointerenter", function () { loadChat(false); });
+  }
+
+  // Click-to-load Google Maps facades (contact page): no iframe, and no
+  // Google download, until the user taps "Tap to load map".
+  document.querySelectorAll("[data-map-src]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.title = btn.getAttribute("data-map-title") || "Map";
+      f.src = btn.getAttribute("data-map-src");
+      f.loading = "lazy";
+      f.setAttribute("allowfullscreen", "");
+      f.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      btn.parentNode.replaceChild(f, btn);
+    });
+  });
 })();
