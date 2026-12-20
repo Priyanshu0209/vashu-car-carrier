@@ -65,7 +65,6 @@ Instagram are live). Customers add reviews themselves on `/reviews`
 
 ## Pending details to fill in later
 
-- Lucknow office PIN code (address published: E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow — PIN not yet provided)
 - Real photos of vehicles/team/offices
 - Customer reviews (only real ones, with permission)
 

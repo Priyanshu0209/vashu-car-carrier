@@ -83,7 +83,7 @@ check("home mentions both owners", html.index.includes("Harsh Dixit") && html.in
 check("home mentions 50% advance", html.index.includes("50% advance"));
 check("home mentions 20+ years", html.index.includes("20+"));
 check("kanpur address present", html.contact.includes("Hanumant Vihar") && html.contact.includes("208021"));
-check("lucknow address present, no invented PIN", html.contact.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow") && !/Lucknow[^<]{0,40}226\d{3}/.test(html.contact));
+check("lucknow address with PIN 226012", html.contact.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"));
 check("ad slots present but empty of fake ads", html.index.includes("ad-slot") && !html.index.includes("ca-pub-"));
 
 // internal links resolve to pages
@@ -163,7 +163,7 @@ check("chat: booking 50% advance", cres.text.includes("50%"));
 cres = chat.replyFor("insurance hai kya", {});
 check("chat: insurance honest answer", cres.text.includes("WhatsApp") && !cres.text.includes("included"));
 cres = chat.replyFor("office kahan hai", {});
-check("chat: offices answer with lucknow address", cres.text.includes("Kanpur") && cres.text.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow"));
+check("chat: offices answer with lucknow address + PIN", cres.text.includes("Kanpur") && cres.text.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"));
 check("chat: lucknow address all languages", chatSrc2.includes("Lucknow (E-4/447") && (chatSrc2.match(/E-4\/447/g) || []).length >= 3);
 cres = chat.replyFor("call now", {});
 check("chat: call now gives numbers", cres.text.includes("93050 32260") && cres.link.url.startsWith("tel:"));
@@ -217,7 +217,11 @@ check("contact: google directions link", html.contact.includes("google.com/maps/
 check("contact: lucknow address + map + directions", html.contact.includes("E-4/447") && html.contact.includes("google.com/maps?q=E-4%2F447") && html.contact.includes("destination=E-4%2F447"));
 check("lucknow: no call-for-address anywhere", !Object.values(html).join("").includes("call for the address") && !Object.values(html).join("").includes("call us for the address"));
 check("lucknow: address in footer/about/faq", html.index.includes("Lucknow office: E-4/447") && html.about.includes("Lucknow office:</b> E-4/447") && html.faq.includes("Lucknow office is at E-4/447"));
-check("lucknow: schema department address", html.index.includes('"department"') && html.index.includes("Maan Sarovar Yojna") && html.index.includes('"addressLocality": "Lucknow"'));
+check("lucknow: schema department address + postalCode", html.index.includes('"department"') && html.index.includes("Maan Sarovar Yojna") && html.index.includes('"addressLocality": "Lucknow"') && html.index.includes('"postalCode": "226012"'));
+check("lucknow PIN 226012 on every page", Object.values(html).every(h => h.includes("Lucknow, Uttar Pradesh 226012")));
+check("lucknow PIN in chatbot all languages", (chatSrc2.match(/226012/g) || []).length >= 3);
+check("all 3 numbers visible on every page", Object.values(html).every(h => ["93050 32260","88999 96680","70684 32513"].every(n => h.includes(n))));
+check("all 3 numbers tel links on every page", Object.values(html).every(h => ["tel:+919305032260","tel:+918899996680","tel:+917068432513"].every(n => h.includes(n))));
 
 let lr2 = validateEnquiry({ ...good, pickup: "Naubasta, Kanpur, Uttar Pradesh 208021",
   pickupLat: "26.449900", pickupLng: "80.331900",
@@ -310,7 +314,7 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220h") && html.index.includes("styles.css?v=20261220h"));
+check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220i") && html.index.includes("styles.css?v=20261220i"));
 
 // ---- logo ----
 const asset = f => new URL("../assets/" + f, import.meta.url);
@@ -320,7 +324,7 @@ const markSvg = readFileSync(asset("logo-mark.svg"), "utf8");
 const lockupSvg = readFileSync(asset("logo.svg"), "utf8");
 check("logo mark is original V-road design", markSvg.includes("#e86a17") && markSvg.includes("stroke-dasharray"));
 check("logo lockup has wordmark + tagline", lockupSvg.includes("VASHU") && lockupSvg.includes("CAR CARRIER") && lockupSvg.includes("Any city to any city in India"));
-check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220h"')));
+check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220i"')));
 check("footer logo on all pages", pages.every(p => html[p].includes('class="foot-logo"')));
 check("favicon + apple icon on all pages", pages.every(p =>
   html[p].includes("/assets/favicon.svg") && html[p].includes("/assets/favicon.ico") && html[p].includes("/assets/apple-touch-icon.png")));
