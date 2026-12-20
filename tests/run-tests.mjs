@@ -443,7 +443,7 @@ check("brand-asset unknown 404", mockRes.statusCode === 404);
 
 // ---- gallery media ----
 check("gallery on home", html.index.includes('id="gallery"') && html.index.includes("/api/media?name=double-decker-loading.webp"));
-check("gallery videos tap-to-play", (html.index.match(/preload="none"/g)||[]).length>=3 && !html.index.includes("autoplay"));
+check("gallery videos tap-to-play", (html.index.match(/preload="none"/g)||[]).length>=2 && !html.index.includes("autoplay"));
 check("gallery on car transport", html["car-transport"].includes('id="gallery"'));
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -6,7 +6,8 @@ import { PART4 } from "./media-data-4.js";
 import { PART5 } from "./media-data-5.js";
 import { PART6 } from "./media-data-6.js";
 import { PART7 } from "./media-data-7.js";
-const MEDIA = { ...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7 };
+import { PART8 } from "./media-data-8.js";
+const MEDIA = { ...PART1, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7, ...PART8 };
 export default function handler(req, res) {
   const name = (req.query && req.query.name) || "";
   const entry = MEDIA[name];
