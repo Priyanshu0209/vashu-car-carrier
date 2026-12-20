@@ -1,3 +1,0 @@
-# ads.txt for vashucarcarrier.in
-# After Google AdSense approval, replace this file with the line AdSense gives you,
-# which looks like: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
