@@ -75,6 +75,7 @@
       .then(function (result) {
         if (!result.ok || !result.body.ok) throw new Error(result.body.error || "Could not submit. Please try again.");
         show("ok",
+          (result.body.reviewId && window.VCC_idBox ? window.VCC_idBox("Your Review ID", result.body.reviewId) : "") +
           "Thank you, " + esc(data.name) + ". Your review is <b>submitted for approval</b> and will appear here once approved. " +
           (result.body.whatsappUrl
             ? '<a href="' + result.body.whatsappUrl + '" target="_blank" rel="noopener"><b>Tap here to send it to us on WhatsApp</b></a> so we can approve it faster.'

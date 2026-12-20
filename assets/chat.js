@@ -52,6 +52,7 @@
         links: [{ label: "Open WhatsApp", kind: "whatsapp", url: "https://wa.me/919305032260" },
           { label: "Call 93050 32260", kind: "call", url: "tel:+919305032260" }], state: state }; }
       state = r.state || state;
+      if (r.bookingId) { try { localStorage.setItem("vcc_booking_id", r.bookingId); } catch (e) {} }
       if (typing.parentNode) typing.parentNode.removeChild(typing);
       addMsg(r.text, "bot", r.links || r.link);
       if (state.step) quick.style.display = "none";

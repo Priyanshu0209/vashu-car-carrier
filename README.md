@@ -57,13 +57,17 @@ building the WhatsApp link in the browser, so no enquiry is ever lost.
 5. **Email** — vashucarcarrier@gmail.com is shown in the footer, contact page,
    topbar (desktop), chatbot and schema.
 
+Logo: original V-road mark designed in-house (`assets/logo.svg` full lockup,
+`assets/logo-mark.svg` icon, favicon + OG image). GST number is not shown on
+the site (owner decision, 20 Dec 2026). No Facebook page (YouTube and
+Instagram are live). Customers add reviews themselves on `/reviews`
+(moderated by owner approval before publishing).
+
 ## Pending details to fill in later
 
 - Lucknow office PIN code (address published: E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow — PIN not yet provided)
-- GST number (only if the owners want it displayed)
-- Real photos of vehicles/team/offices and a logo file, if available
+- Real photos of vehicles/team/offices
 - Customer reviews (only real ones, with permission)
-- Facebook link, if created (YouTube and Instagram are live on the site)
 
 Nothing on the site invents prices, reviews, certifications, tracking or
 insurance cover: prices are quoted on call/WhatsApp by distance, booking is
@@ -127,3 +131,22 @@ confirmed with 50% advance, and insurance details are explained on request.
   (`googlePlacesApiKey`) and swap `searchPlaces` in `assets/location.js`
   for the Places API. The Google Business Profile map listing comes with
   domain go-live (see checklist above).
+
+## Support, complaint & Booking ID (20 Dec 2026)
+
+- Sticky mobile bar: Call | WhatsApp | Email on every page.
+- `/support` — complaint form (api/complaint.js, WhatsApp + email handoff),
+  callback request, move-update section (updates on call/WhatsApp, no GPS
+  tracking claim), documents checklist, cancellation note (50% advance;
+  terms confirmed at booking).
+- Every enquiry gets a unique Booking ID `VCC-YYMMDD-XXXXXX` (server-side;
+  client fallback + chatbot generate the same format). Complaints get
+  `VCC-CMP-...`, callbacks `VCC-CB-...`, reviews `VCC-REV-...`. The ID is
+  shown with a Copy button, saved in the browser, and travels in the
+  WhatsApp message to the owner — there is no server database yet, so the
+  WhatsApp message is the record. Support page prefills the saved ID.
+- Share button (Web Share API, WhatsApp fallback), back-to-top, save-contact
+  vCard (`assets/vashu-car-carrier.vcf`) and WhatsApp QR on the contact page.
+- Brand PNG/ICO files (logo, OG image, touch icon, favicon) are served by
+  `api/brand-asset.js` from embedded base64 so the repo stays text-only for
+  snapshot pushes; the PNG files also exist locally in `assets/`.

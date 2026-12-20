@@ -4,6 +4,8 @@
 // Approved reviews are added to assets/reviews.json (see README) and then
 // render on the site. This keeps spam/abuse off the public page.
 
+import { makeId } from "./enquiry.js";
+
 const OWNER_WHATSAPP = "919305032260";
 const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Other"];
 
@@ -56,6 +58,7 @@ export function reviewWhatsappUrl(data) {
   const stars = "★".repeat(data.rating) + "☆".repeat(5 - data.rating);
   const lines = [
     "New website review for approval — Vashu Car Carrier",
+    ...(data.reviewId ? ["Review ID: " + data.reviewId] : []),
     "Rating: " + stars + " (" + data.rating + "/5)",
     "Name: " + data.name,
     "City: " + data.city,
@@ -88,6 +91,7 @@ export default async function handler(req, res) {
   if (result.spam) return res.status(200).json({ ok: true, status: "submitted_for_approval" });
   if (result.error) return res.status(400).json({ ok: false, error: result.error });
 
+  result.data.reviewId = makeId("VCC-REV");
   if (process.env.REVIEW_WEBHOOK_URL) {
     try {
       await fetch(process.env.REVIEW_WEBHOOK_URL, {
@@ -101,6 +105,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     status: "submitted_for_approval",
+    reviewId: result.data.reviewId,
     message: "Thank you. Your review is submitted for approval and will appear on the site once approved.",
     whatsappUrl: reviewWhatsappUrl(result.data)
   });

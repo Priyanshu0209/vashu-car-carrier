@@ -3,6 +3,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { validateEnquiry, whatsappUrl } from "../api/enquiry.js";
 import health from "../api/health.js";
 import { validateReview, reviewWhatsappUrl } from "../api/review.js";
+import { validateComplaint, complaintWhatsappUrl, complaintMailtoUrl } from "../api/complaint.js";
+import { makeId } from "../api/enquiry.js";
+import brandAsset from "../api/brand-asset.js";
 import "../assets/chat-core.js";
 const chat = globalThis.VCCChat;
 const chatSrc2 = readFileSync(new URL("../assets/chat-core.js", import.meta.url), "utf8");
@@ -54,7 +57,7 @@ check("health endpoint ok", status === 200 && body.ok === true);
 
 // ---- Pages ----
 const pages = ["index","car-transport","bike-transport","pet-transfer","household-shifting",
-  "routes","reviews","about","faq","contact","privacy-policy","terms","404"];
+  "routes","reviews","about","faq","contact","support","privacy-policy","terms","404"];
 const html = {};
 for (const p of pages) {
   const f = new URL(`../${p}.html`, import.meta.url);
@@ -143,31 +146,31 @@ check("no fake seeded reviews", Array.isArray(approved) && approved.length === 0
 
 // ---- Chatbot ----
 let st = {};
-let cr = chat.replyFor("car bhejni hai", st); st = cr.state;
-check("chat: car keyword asks pickup", cr.text.includes("Pickup city") && st.service === "Car Transport");
-cr = chat.replyFor("Kanpur", st); st = cr.state;
-check("chat: pickup stored, asks delivery", st.pickup === "Kanpur" && cr.text.includes("delivery city"));
-cr = chat.replyFor("Delhi", st); st = cr.state;
-check("chat: handoff whatsapp link with summary", !!cr.link && cr.link.url.startsWith("https://wa.me/919305032260") && decodeURIComponent(cr.link.url).includes("Kanpur") && decodeURIComponent(cr.link.url).includes("Delhi"));
-cr = chat.replyFor("price kitna lagega", {});
-check("chat: hinglish price answer, no invented rate", cr.text.includes("distance") && !/₹\s?\d/.test(cr.text));
-cr = chat.replyFor("mera kutta bhejna hai", {});
-check("chat: pet hinglish keyword", cr.state.service === "Pet Transfer");
-cr = chat.replyFor("ghar shifting karni hai", {});
-check("chat: household hinglish keyword", cr.state.service === "Household Shifting");
-cr = chat.replyFor("booking kaise hogi advance kitna", {});
-check("chat: booking 50% advance", cr.text.includes("50%"));
-cr = chat.replyFor("insurance hai kya", {});
-check("chat: insurance honest answer", cr.text.includes("WhatsApp") && !cr.text.includes("included"));
-cr = chat.replyFor("office kahan hai", {});
-check("chat: offices answer with lucknow address", cr.text.includes("Kanpur") && cr.text.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow"));
+let cres = chat.replyFor("car bhejni hai", st); st = cres.state;
+check("chat: car keyword asks pickup", cres.text.includes("Pickup city") && st.service === "Car Transport");
+cres = chat.replyFor("Kanpur", st); st = cres.state;
+check("chat: pickup stored, asks delivery", st.pickup === "Kanpur" && cres.text.includes("delivery city"));
+cres = chat.replyFor("Delhi", st); st = cres.state;
+check("chat: handoff whatsapp link with summary", !!cres.link && cres.link.url.startsWith("https://wa.me/919305032260") && decodeURIComponent(cres.link.url).includes("Kanpur") && decodeURIComponent(cres.link.url).includes("Delhi"));
+cres = chat.replyFor("price kitna lagega", {});
+check("chat: hinglish price answer, no invented rate", cres.text.includes("distance") && !/₹\s?\d/.test(cres.text));
+cres = chat.replyFor("mera kutta bhejna hai", {});
+check("chat: pet hinglish keyword", cres.state.service === "Pet Transfer");
+cres = chat.replyFor("ghar shifting karni hai", {});
+check("chat: household hinglish keyword", cres.state.service === "Household Shifting");
+cres = chat.replyFor("booking kaise hogi advance kitna", {});
+check("chat: booking 50% advance", cres.text.includes("50%"));
+cres = chat.replyFor("insurance hai kya", {});
+check("chat: insurance honest answer", cres.text.includes("WhatsApp") && !cres.text.includes("included"));
+cres = chat.replyFor("office kahan hai", {});
+check("chat: offices answer with lucknow address", cres.text.includes("Kanpur") && cres.text.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow"));
 check("chat: lucknow address all languages", chatSrc2.includes("Lucknow (E-4/447") && (chatSrc2.match(/E-4\/447/g) || []).length >= 3);
-cr = chat.replyFor("call now", {});
-check("chat: call now gives numbers", cr.text.includes("93050 32260") && cr.link.url.startsWith("tel:"));
-cr = chat.replyFor("documents kya lagenge", {});
-check("chat: documents RC answer", cr.text.includes("RC"));
-cr = chat.replyFor("hello", {});
-check("chat: greeting labels assistant", cr.text.includes("chat assistant"));
+cres = chat.replyFor("call now", {});
+check("chat: call now gives numbers", cres.text.includes("93050 32260") && cres.link.url.startsWith("tel:"));
+cres = chat.replyFor("documents kya lagenge", {});
+check("chat: documents RC answer", cres.text.includes("RC"));
+cres = chat.replyFor("hello", {});
+check("chat: greeting labels assistant", cres.text.includes("chat assistant"));
 // ---- Chatbot language: English first, then user's language ----
 check("chat lang: greeting starts in English", chat.GREETING.startsWith("Hello!") && chat.GREETING.includes("chat assistant"));
 let ls = {};
@@ -307,7 +310,26 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220f") && html.index.includes("styles.css?v=20261220f"));
+check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220h") && html.index.includes("styles.css?v=20261220h"));
+
+// ---- logo ----
+const asset = f => new URL("../assets/" + f, import.meta.url);
+for (const f of ["logo.svg","logo-mark.svg","favicon.svg","favicon.ico","favicon-32.png","apple-touch-icon.png","logo.png","og-image.png"])
+  check("logo asset exists: " + f, existsSync(asset(f)));
+const markSvg = readFileSync(asset("logo-mark.svg"), "utf8");
+const lockupSvg = readFileSync(asset("logo.svg"), "utf8");
+check("logo mark is original V-road design", markSvg.includes("#e86a17") && markSvg.includes("stroke-dasharray"));
+check("logo lockup has wordmark + tagline", lockupSvg.includes("VASHU") && lockupSvg.includes("CAR CARRIER") && lockupSvg.includes("Any city to any city in India"));
+check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220h"')));
+check("footer logo on all pages", pages.every(p => html[p].includes('class="foot-logo"')));
+check("favicon + apple icon on all pages", pages.every(p =>
+  html[p].includes("/assets/favicon.svg") && html[p].includes("/assets/favicon.ico") && html[p].includes("/assets/apple-touch-icon.png")));
+check("og image is new logo PNG", pages.every(p => html[p].includes("og-image.png") && !html[p].includes("og-cover")));
+check("schema logo points to logo.png", html.index.includes('"logo": "https://vashucarcarrier.in/assets/logo.png"'));
+check("no GST number / no Facebook on site", pages.every(p => !/GSTIN|facebook\.com/i.test(html[p])));
+check("write-a-review button on home + footer link", html.index.includes('href="/reviews#write-review">Write a review') &&
+  pages.every(p => html[p].includes('href="/reviews#write-review">Write a Review')));
+check("review form anchor exists", html.reviews.includes('id="write-review"'));
 
 
 // ---- Social links ----
@@ -340,6 +362,76 @@ check("email: chatbot contact buttons include email all languages",
   hasBtn(chat.replyFor("price", {}), "mailto:") &&
   chat.replyFor("call karo", {}).links.some(l => l.label === "Email karo") &&
   chat.replyFor("फ़ोन नंबर", {}).links.some(l => l.label === "Email करें"));
+
+// ---- sticky email + support + share/vcard/qr ----
+check("sticky bar has Call WhatsApp Email on all pages", pages.every(p =>
+  html[p].includes('class="btn btn-email" href="mailto:vashucarcarrier@gmail.com?subject=Price%20quote%20enquiry"')));
+check("footer complaint/support link on all pages", pages.every(p => html[p].includes('href="/support">Complaint / Support')));
+check("support page complaint form", html.support.includes('class="complaint-form"') &&
+  html.support.includes('name="bookingId"') && html.support.includes('id="my-booking-id"') &&
+  html.support.includes('class="callback-form"') && html.support.includes("Documents checklist"));
+check("support page honest tracking (no GPS claim)", html.support.includes("no separate tracking login") &&
+  !/live GPS|GPS tracking/i.test(html.support));
+check("contact QR + vcard + share", html.contact.includes("Scan to chat on WhatsApp") &&
+  html.contact.includes("/assets/vashu-car-carrier.vcf") && html.contact.includes("share-site"));
+check("vcard file with 3 numbers", existsSync(asset("vashu-car-carrier.vcf")) &&
+  readFileSync(asset("vashu-car-carrier.vcf"), "utf8").includes("+917068432513"));
+check("whatsapp qr svg exists", existsSync(asset("whatsapp-qr.svg")));
+check("sitemap includes support", readFileSync(new URL("../sitemap.xml", import.meta.url), "utf8").includes("/support"));
+check("faq complaint question", html.faq.includes("How do I register a complaint"));
+check("schema contactPoint", html.index.includes('"contactPoint"'));
+const appSrc = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+check("share + back-to-top in app.js", appSrc.includes("navigator.share") && appSrc.includes("to-top") && appSrc.includes("float-tools"));
+check("skip link + aria labels", pages.every(p => html[p].includes('class="skip"') && html[p].includes('aria-label="Main"')));
+
+// ---- complaint API ----
+const goodComplaint = { name: "Test User", mobile: "9876543210", service: "Car Transport",
+  type: "Delay in pickup/delivery", route: "Kanpur to Delhi", details: "Pickup was delayed by a day.",
+  bookingId: "VCC-261220-K7M4P9" };
+let compres = validateComplaint(goodComplaint);
+check("valid complaint accepted", !!compres.data);
+check("complaint bad mobile rejected", !!validateComplaint({ ...goodComplaint, mobile: "123" }).error);
+check("complaint bad type rejected", !!validateComplaint({ ...goodComplaint, type: "XYZ" }).error);
+check("complaint bad booking id rejected", !!validateComplaint({ ...goodComplaint, bookingId: "XYZ" }).error);
+check("complaint honeypot spam", validateComplaint({ ...goodComplaint, website: "x" }).spam === true);
+check("complaint whatsapp + mailto carry ids", decodeURIComponent(complaintWhatsappUrl({ ...compres.data, complaintId: "VCC-CMP-261220-ABC234" }))
+  .includes("Complaint ID: VCC-CMP-261220-ABC234") &&
+  decodeURIComponent(complaintWhatsappUrl(compres.data)).includes("Booking ID: VCC-261220-K7M4P9") &&
+  complaintMailtoUrl(compres.data).startsWith("mailto:vashucarcarrier@gmail.com"));
+
+// ---- booking IDs ----
+const ID_RE = /^VCC-\d{6}-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+check("booking id format", ID_RE.test(makeId("VCC")));
+check("complaint id format", /^VCC-CMP-\d{6}-[A-Z0-9]{6}$/.test(makeId("VCC-CMP")));
+const idSet = new Set(Array.from({ length: 300 }, () => makeId("VCC")));
+check("booking ids unique across 300 calls", idSet.size === 300);
+check("enquiry whatsapp carries booking id",
+  decodeURIComponent(whatsappUrl({ ...good, bookingId: "VCC-261220-K7M4P9" })).includes("Booking ID: VCC-261220-K7M4P9"));
+check("success UI copy button + localStorage", appSrc.includes("data-copy-id") &&
+  appSrc.includes("vcc_booking_id") && appSrc.includes("VCC_makeId") && appSrc.includes("Save this ID"));
+const chatRoute = chat.replyFor("car Kanpur se Delhi bhejni hai", {});
+check("chatbot handoff has booking id", ID_RE.test(chatRoute.bookingId || "") &&
+  chatRoute.text.includes(chatRoute.bookingId) &&
+  decodeURIComponent(chatRoute.links[0].url).includes("Booking ID: " + chatRoute.bookingId));
+check("chatbot complaint intent", chat.replyFor("complaint karni hai", {}).links.some(l => l.url === "/support"));
+check("chatbot callback intent", /call back|callback/i.test(chat.replyFor("mujhe call karo", {}).text));
+check("chatbot track intent", chat.replyFor("meri booking ka update chahiye", {}).links
+  .some(l => decodeURIComponent(l.url).includes("update chahiye")));
+check("chatbot complaint hindi", chat.replyFor("शिकायत है", {}).links.some(l => l.url === "/support"));
+
+// ---- brand asset API serves real PNG ----
+let served = null;
+const mockRes = { statusCode: 0, headers: {},
+  setHeader(k, v) { this.headers[k] = v; },
+  status(c) { this.statusCode = c; return this; },
+  send(b) { served = b; return this; },
+  json(o) { served = o; return this; } };
+brandAsset({ query: { name: "og" } }, mockRes);
+check("brand-asset og is PNG 1200x630", Buffer.isBuffer(served) && served[0] === 0x89 &&
+  served.readUInt32BE(16) === 1200 && served.readUInt32BE(20) === 630 &&
+  mockRes.headers["Content-Type"] === "image/png");
+brandAsset({ query: { name: "nope" } }, mockRes);
+check("brand-asset unknown 404", mockRes.statusCode === 404);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

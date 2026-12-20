@@ -1,8 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vashu Car Carrier logo">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#123a4d"/>
-  <path d="M10 40h34l8-10h6v10" fill="none" stroke="#ffb37a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M14 40l4-9c.6-1.4 2-2.2 3.5-2.2h9c1.5 0 2.9.8 3.6 2.1L38 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="20" cy="45" r="4.5" fill="#e86a17"/><circle cx="20" cy="45" r="1.8" fill="#fff"/>
-  <circle cx="46" cy="45" r="4.5" fill="#e86a17"/><circle cx="46" cy="45" r="1.8" fill="#fff"/>
-  <path d="M8 53h48" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 168" role="img" aria-label="Vashu Car Carrier logo">
+  <g transform="translate(4,4) scale(2.5)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17506a"/>
+      <stop offset="1" stop-color="#0d2c3b"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+  <path d="M48 12 L32 38" fill="none" stroke="#e86a17" stroke-width="10" stroke-linecap="round"/>
+  <path d="M16 12 L32 38" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M18.6 16.2 L27.4 30.6" fill="none" stroke="#0d2c3b" stroke-width="2.4" stroke-dasharray="4.2 3.8" stroke-linecap="round"/>
+  <path d="M45.4 16.2 L36.6 30.6" fill="none" stroke="#0d2c3b" stroke-width="2.4" stroke-dasharray="4.2 3.8" stroke-linecap="round"/>
+  <path d="M32 59 C32 59 25.8 53.2 25.8 49.4 a6.2 6.2 0 1 1 12.4 0 C38.2 53.2 32 59 32 59 Z" fill="#e86a17"/>
+  <circle cx="32" cy="49.4" r="2.5" fill="#ffffff"/>
+  </g>
+  <text x="188" y="78" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="800" letter-spacing="3" fill="#123a4d">VASHU</text>
+  <text x="191" y="118" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" letter-spacing="11.5" fill="#e86a17">CAR CARRIER</text>
+  <text x="192" y="150" font-family="Arial, Helvetica, sans-serif" font-size="20" letter-spacing="1" fill="#52636f">Any city to any city in India</text>
 </svg>

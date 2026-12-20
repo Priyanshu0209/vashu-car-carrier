@@ -5,6 +5,20 @@
 // to your own endpoint (for example a sheet/logger) later.
 
 const WHATSAPP_NUMBER = "919305032260";
+
+// Unique ID, e.g. VCC-261220-K7M4P9. Unambiguous characters only (no 0/O/1/I/L).
+const ID_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function makeId(prefix) {
+  const d = new Date();
+  const ymd = String(d.getFullYear()).slice(2) +
+    String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  let rand = "";
+  const bytes = new Uint8Array(6);
+  globalThis.crypto.getRandomValues(bytes);
+  for (const b of bytes) rand += ID_CHARS[b % ID_CHARS.length];
+  return prefix + "-" + ymd + "-" + rand;
+}
+
 const SERVICES = ["Car Transport", "Bike Transport", "Pet Transfer", "Household Shifting", "Other"];
 
 // Best-effort in-memory rate limit (per warm serverless instance).
@@ -74,6 +88,7 @@ export function validateEnquiry(input) {
 export function whatsappUrl(data) {
   const lines = [
     "Hello Vashu Car Carrier, I want a price quote.",
+    ...(data.bookingId ? ["Booking ID: " + data.bookingId] : []),
     "Name: " + data.name,
     "Mobile: " + data.mobile,
     "Service: " + data.service,
@@ -122,6 +137,7 @@ export default async function handler(req, res) {
   if (result.error) return res.status(400).json({ ok: false, error: result.error });
 
   const data = result.data;
+  data.bookingId = makeId("VCC");
 
   if (process.env.ENQUIRY_WEBHOOK_URL) {
     try {
@@ -138,6 +154,7 @@ export default async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     message: "Enquiry received. Continue on WhatsApp to get your price.",
+    bookingId: data.bookingId,
     whatsappUrl: whatsappUrl(data)
   });
 }

@@ -16,6 +16,18 @@
     "Car, bike, pet or household shifting — I can help with price and booking. " +
     "To talk to a person, call/WhatsApp is open 24/7: +91 93050 32260.";
 
+  var ID_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  function makeId(prefix) {
+    var d = new Date();
+    var ymd = String(d.getFullYear()).slice(2) +
+      ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+    var rand = "", bytes = new Uint8Array(6);
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+    else for (var i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 6; j++) rand += ID_CHARS[bytes[j] % ID_CHARS.length];
+    return prefix + "-" + ymd + "-" + rand;
+  }
+
   function waLink(text) {
     return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
   }
@@ -90,6 +102,13 @@
       office: "We have two offices — Kanpur (1423, Hanumant Vihar, Naubasta, Kanpur 208021) and Lucknow (E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow). Our service covers all of India.",
       review: "You can add your review on the Reviews page of this website. Reviews appear on the site after approval, so spam does not come in.",
       reviewBtn: "Open Reviews page",
+      complaint: "Sorry to hear that. You can register a complaint on our Complaint / Support page, or send it directly on WhatsApp/email — our team will contact you on your mobile number.",
+      complaintBtn: "Open Complaint / Support page",
+      callback: "Sure — tap WhatsApp below and send your name, mobile number and service, and our team will call you back. Or request a callback on the Support page.",
+      callbackBtn: "Request callback on WhatsApp",
+      track: "Move updates are given on call and WhatsApp by our team. Tap below and share your name, route and Booking ID if you have one — we will tell you the latest update.",
+      trackBtn: "Ask for update on WhatsApp",
+      bookingIdLine: function (id) { return "\nYour Booking ID: " + id + " — save it and quote it on call/WhatsApp for updates."; },
       greeting: "Hello! I am the Vashu Car Carrier chat assistant. Car, bike, pet or household — what do you want to send, and from where to where? I will take you to WhatsApp for the price.",
       thanks: "Thank you! If you need anything else, type here or call us: " + PHONE + " (24/7).",
       fallback: "Understood. I can help with price, booking, and car/bike/pet/household shifting. Just tell me: what you want to send, the pickup city and the delivery city. Or talk to us directly — call/WhatsApp " + PHONE + " (24/7).",
@@ -124,6 +143,13 @@
       office: "Humare do office hain — Kanpur (1423, Hanumant Vihar, Naubasta, Kanpur 208021) aur Lucknow (E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow). Service poore India me hai.",
       review: "Aap website ke Reviews page par apna review de sakte hain. Review approval ke baad site par dikhta hai, taaki spam na aaye.",
       reviewBtn: "Reviews page kholo",
+      complaint: "Sun kar afsos hua. Aap Complaint / Support page par complaint darj kar sakte hain, ya seedha WhatsApp/email par bhej dijiye — humari team aapke mobile number par contact karegi.",
+      complaintBtn: "Complaint / Support page kholo",
+      callback: "Bilkul — neeche WhatsApp button dabakar apna naam, mobile number aur service bhej dijiye, humari team aapko call back karegi. Support page par bhi callback request kar sakte hain.",
+      callbackBtn: "WhatsApp par callback mango",
+      track: "Move ke updates humari team call aur WhatsApp par deti hai. Neeche button dabakar apna naam, route aur Booking ID (agar hai) bhej dijiye — hum latest update bata denge.",
+      trackBtn: "WhatsApp par update poochho",
+      bookingIdLine: function (id) { return "\nAapki Booking ID: " + id + " — ise save kar lijiye, updates ke liye call/WhatsApp par ye ID batani hogi."; },
       greeting: "Namaste! Main Vashu Car Carrier ka chat assistant hoon. Car, bike, pet ya household — kya bhejna hai aur kahan se kahan? Main aapko price ke liye WhatsApp tak le chalunga.",
       thanks: "Dhanyavaad! Kuch aur chahiye ho to yahin likh dijiye, ya call kar dijiye: " + PHONE + " (24/7).",
       fallback: "Samajh gaya. Main price, booking, car/bike/pet/household shifting me madad kar sakta hoon. Aap bas ye bata dijiye: kya bhejna hai, pickup city aur delivery city. Ya seedha baat kijiye — call/WhatsApp " + PHONE + " (24/7).",
@@ -158,6 +184,13 @@
       office: "हमारे दो office हैं — कानपुर (1423, Hanumant Vihar, Naubasta, Kanpur 208021) और लखनऊ (E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow)। Service पूरे भारत में है।",
       review: "आप website के Reviews page पर अपना review दे सकते हैं। Review approval के बाद site पर दिखता है, ताकि spam न आए।",
       reviewBtn: "Reviews page खोलें",
+      complaint: "यह सुनकर अफ़सोस हुआ। आप Complaint / Support page पर शिकायत दर्ज कर सकते हैं, या सीधे WhatsApp/email पर भेज दीजिए — हमारी team आपके mobile number पर संपर्क करेगी।",
+      complaintBtn: "Complaint / Support page खोलें",
+      callback: "ज़रूर — नीचे WhatsApp बटन दबाकर अपना नाम, mobile number और service भेज दीजिए, हमारी team आपको call back करेगी। Support page पर भी callback request कर सकते हैं।",
+      callbackBtn: "WhatsApp पर callback माँगें",
+      track: "Move के updates हमारी team call और WhatsApp पर देती है। नीचे बटन दबाकर अपना नाम, route और Booking ID (अगर है) भेज दीजिए — हम ताज़ा update बता देंगे।",
+      trackBtn: "WhatsApp पर update पूछें",
+      bookingIdLine: function (id) { return "\nआपकी Booking ID: " + id + " — इसे save कर लीजिए, updates के लिए call/WhatsApp पर यह ID बतानी होगी।"; },
       greeting: "नमस्ते! मैं Vashu Car Carrier का chat assistant हूँ। Car, bike, pet या घर का सामान — क्या भेजना है और कहाँ से कहाँ? मैं आपको कीमत के लिए WhatsApp तक ले चलूँगा।",
       thanks: "धन्यवाद! कुछ और चाहिए हो तो यहीं लिख दीजिए, या call कर दीजिए: " + PHONE + " (24/7)।",
       fallback: "समझ गया। मैं कीमत, booking, car/bike/pet/घर shifting में मदद कर सकता हूँ। आप बस यह बता दीजिए: क्या भेजना है, पिकअप शहर और डिलीवरी शहर। या सीधे बात कीजिए — call/WhatsApp " + PHONE + " (24/7)।",
@@ -219,11 +252,13 @@
     if (state.step === "delivery") {
       state.delivery = rawText.trim();
       state.step = null;
-      var summary = "Hello Vashu Car Carrier, I want a price quote.\nService: " +
+      var bid = makeId("VCC");
+      var summary = "Hello Vashu Car Carrier, I want a price quote.\nBooking ID: " + bid + "\nService: " +
         (state.service || "Transport") + "\nPickup city: " + state.pickup +
         "\nDelivery city: " + state.delivery;
       return withLinks({
-        text: L.handoff(state.service || "Transport", state.pickup, state.delivery),
+        text: L.handoff(state.service || "Transport", state.pickup, state.delivery) + L.bookingIdLine(bid),
+        bookingId: bid,
         state: state
       }, [waBtn(L, L.handoffBtn, summary), primaryCall(L), emailBtn(L)]);
     }
@@ -257,14 +292,28 @@
         var p = cap(before.slice(-2)), d = cap(after);
         if (p.length > 1 && d.length > 1 && p !== d) {
           state.service = svc; state.pickup = p; state.delivery = d; state.step = null;
-          var sum = "Hello Vashu Car Carrier, I want a price quote.\nService: " + svc +
+          var bid2 = makeId("VCC");
+          var sum = "Hello Vashu Car Carrier, I want a price quote.\nBooking ID: " + bid2 + "\nService: " + svc +
             "\nPickup city: " + p + "\nDelivery city: " + d;
-          return withLinks({ text: L.handoff(svc, p, d), state: state },
+          return withLinks({ text: L.handoff(svc, p, d) + L.bookingIdLine(bid2), bookingId: bid2, state: state },
             [waBtn(L, L.handoffBtn, sum), primaryCall(L), emailBtn(L)]);
         }
       }
     }
 
+    if (has(t, ["complaint", "shikayat", "problem", "pareshan", "refund", "cancel", "शिकायत", "परेशान", "समस्या"])) {
+      return withLinks({ text: L.complaint, state: state },
+        [{ label: L.complaintBtn, url: "/support", kind: "page" }].concat(
+          contactLinks(L, L.whatsappBtn, "Hello Vashu Car Carrier, I have a complaint.")));
+    }
+    if (has(t, ["callback", "call back", "call karo mujhe", "mujhe call", "phone karo", "कॉल बैक", "मुझे कॉल"])) {
+      return withLinks({ text: L.callback, state: state },
+        contactLinks(L, L.callbackBtn, "Hello Vashu Car Carrier, please call me back. My name and mobile: "));
+    }
+    if (has(t, ["track", "tracking", "update chahiye", "booking update", "kahan pahuncha", "kahan pahucha", "status", "अपडेट", "कहाँ पहुँचा"])) {
+      return withLinks({ text: L.track, state: state },
+        contactLinks(L, L.trackBtn, "Hello Vashu Car Carrier, meri booking ka update chahiye. Booking ID: "));
+    }
     if (has(t, ["call now", "call karo", "phone", "number", "contact", "sampark", "फ़ोन", "फोन", "नंबर"])) {
       return withLinks({ text: L.call, state: state }, allContactLinks(L));
     }
@@ -326,7 +375,7 @@ return withLinks({ text: L.insurance, state: state },
   }
 
   var api = { replyFor: replyFor, QUICK: QUICK, GREETING: GREETING,
-    GREETING_LINKS: contactLinks(T.en), waLink: waLink, detectLang: detectLang };
+    GREETING_LINKS: contactLinks(T.en), waLink: waLink, detectLang: detectLang, makeId: makeId };
   root.VCCChat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
