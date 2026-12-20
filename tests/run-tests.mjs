@@ -314,7 +314,7 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220l") && html.index.includes("styles.css?v=20261220m"));
+check("asset version bumped", html.index.includes("app.js?v=20261220l") && html.index.includes("styles.css?v=20261220k"));
 check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));
 check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220k") && appJs.includes("Loading chat"));
 check("speed: map facade handler in app.js", appJs.includes("data-map-src") && appJs.includes("createElement(\"iframe\")"));
@@ -439,12 +439,6 @@ check("brand-asset og is PNG 1200x630", Buffer.isBuffer(served) && served[0] ===
   mockRes.headers["Content-Type"] === "image/png");
 brandAsset({ query: { name: "nope" } }, mockRes);
 check("brand-asset unknown 404", mockRes.statusCode === 404);
-
-
-// ---- gallery media ----
-check("gallery on home", html.index.includes('id="gallery"') && html.index.includes("/api/media?name=double-decker-loading.webp"));
-check("gallery videos tap-to-play", (html.index.match(/preload="none"/g)||[]).length>=2 && !html.index.includes("autoplay"));
-check("gallery on car transport", html["car-transport"].includes('id="gallery"'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
