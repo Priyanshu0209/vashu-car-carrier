@@ -54,13 +54,12 @@ building the WhatsApp link in the browser, so no enquiry is ever lost.
    line AdSense provides. Ads only load when a real publisher ID is configured.
    Approval is Google's decision and normally needs an established site with
    original content and traffic — it is not instant.
-5. **Email** — no email is shown on the site yet because none was provided.
-   Once a business email exists, add it to the footer/contact page and schema.
+5. **Email** — vashucarcarrier@gmail.com is shown in the footer, contact page,
+   topbar (desktop), chatbot and schema.
 
 ## Pending details to fill in later
 
 - Lucknow office PIN code (address published: E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow — PIN not yet provided)
-- Business email address
 - GST number (only if the owners want it displayed)
 - Real photos of vehicles/team/offices and a logo file, if available
 - Customer reviews (only real ones, with permission)

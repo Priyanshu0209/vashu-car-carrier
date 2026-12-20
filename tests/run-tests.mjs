@@ -67,7 +67,7 @@ for (const p of pages) {
   check(`${p}: whatsapp link present`, html[p].includes("wa.me/919305032260"));
   check(`${p}: sticky actions present`, html[p].includes("sticky-actions"));
   check(`${p}: brand name correct`, html[p].includes("Vashu Car Carrier"));
-  check(`${p}: no fake email`, !/@gmail\.com|info@vashu|support@vashu/.test(html[p]));
+  check(`${p}: real email only`, html[p].includes("vashucarcarrier@gmail.com") && !/info@vashu|support@vashu/.test(html[p]));
   check(`${p}: no GPS/ISO/IBA claims`, !/GPS|ISO 9001|IBA approved|live tracking/i.test(html[p]));
   check(`${p}: no invented price`, !/₹\s?\d/.test(html[p]));
 }
@@ -307,7 +307,7 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220e") && html.index.includes("styles.css?v=20261220e"));
+check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220f") && html.index.includes("styles.css?v=20261220f"));
 
 
 // ---- Social links ----
@@ -325,6 +325,21 @@ check("social: schema sameAs keeps listings + socials",
   html.index.includes(`"sameAs": ["${YT}", "${IG}", "https://www.indiamart.com`) && html.index.includes("sulekha.com"));
 check("social: no tracking params", !Object.values(html).some(h => /youtube\.com\/@vashucarcarrier\?|instagram\.com\/vashucarcarrier\?|igsh=|si=/.test(h)));
 check("social: 44px tap targets css", css.includes(".social-link{") && css.includes("min-height:44px"));
+
+
+// ---- Business email ----
+check("email: footer mailto every page", Object.values(html).every(h => h.includes('href="mailto:vashucarcarrier@gmail.com"')));
+check("email: schema email field", html.index.includes('"email": "vashucarcarrier@gmail.com"'));
+check("email: contact card + button", html.contact.includes("<h3>Email</h3>") && html.contact.includes("mailto:vashucarcarrier@gmail.com?subject=Price%20quote%20enquiry"));
+check("email: topbar desktop", html.index.includes('class="topbar-email"') && css.includes(".topbar-email{display:none}"));
+const emailReply = chat.replyFor("call now", {});
+check("email: chatbot call answer shows email + button",
+  emailReply.text.includes("vashucarcarrier@gmail.com") &&
+  emailReply.links.some(l => l.url.startsWith("mailto:vashucarcarrier@gmail.com?subject=Price%20quote%20enquiry")));
+check("email: chatbot contact buttons include email all languages",
+  hasBtn(chat.replyFor("price", {}), "mailto:") &&
+  chat.replyFor("call karo", {}).links.some(l => l.label === "Email karo") &&
+  chat.replyFor("फ़ोन नंबर", {}).links.some(l => l.label === "Email करें"));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

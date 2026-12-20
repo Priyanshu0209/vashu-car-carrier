@@ -199,6 +199,7 @@ footer.site .social-link{color:#fff}
 .chat-action-whatsapp:hover{background:#178a44}
 .chat-action-call{background:var(--navy);color:#fff}
 .chat-action-call:hover{background:var(--navy2)}
+.chat-action-email{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
 .chat-action-page{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
 .chat-quick{display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem .9rem 0;background:#fbf7ef}
 .chat-quick button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;
@@ -307,3 +308,5 @@ header.site{background:rgba(251,247,239,.98)}
   .chat-log{min-height:120px}
   nav.main a{padding:.8rem .6rem;font-size:1.05rem}
 }
+
+@media(max-width:900px){.topbar-email{display:none}}

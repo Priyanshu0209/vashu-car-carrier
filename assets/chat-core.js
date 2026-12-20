@@ -8,6 +8,7 @@
   var PHONE = "+91 93050 32260";
   var PHONE2 = "+91 88999 96680";
   var PHONE3 = "+91 70684 32513";
+  var EMAIL = "vashucarcarrier@gmail.com";
 
   var QUICK = ["Get price", "Book transport", "Pet transfer", "House shifting", "Talk on WhatsApp", "Call now"];
 
@@ -68,10 +69,11 @@
           "Tap the button below — your details will be ready in WhatsApp.";
       },
       handoffBtn: "Send on WhatsApp & get price",
-      call: "You can call us any time — enquiries are open 24/7.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+      call: "You can call us any time — enquiries are open 24/7.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 + "\nEmail: " + EMAIL +
         "\nAll three numbers work for calls and WhatsApp.",
       callBtn: "Call " + PHONE,
       callPrefix: "Call ",
+      emailBtn: "Email us",
       whatsapp: "WhatsApp is the fastest way to talk. Tap the button — we reply 24/7.",
       whatsappBtn: "Open WhatsApp",
       pet: "We transfer all types of pets, planned as per your requirement. First, please tell me the pickup city — from where should the pet be sent?",
@@ -101,10 +103,11 @@
           "Neeche button dabaiye, aapki details WhatsApp me ready milengi.";
       },
       handoffBtn: "WhatsApp par bhejo aur price pao",
-      call: "Aap humein kabhi bhi call kar sakte hain — enquiry 24/7 open hai.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+      call: "Aap humein kabhi bhi call kar sakte hain — enquiry 24/7 open hai.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 + "\nEmail: " + EMAIL +
         "\nTeeno number par call aur WhatsApp dono chalta hai.",
       callBtn: "Call karo " + PHONE,
       callPrefix: "Call karo ",
+      emailBtn: "Email karo",
       whatsapp: "WhatsApp par baat karna sabse fast hai. Button dabaiye, hum 24/7 reply karte hain.",
       whatsappBtn: "WhatsApp kholo",
       pet: "Hum har type ke pet ka transfer karte hain, aapki requirement ke hisaab se plan karke. Pehle pickup city bata dijiye — pet kahan se bhejna hai?",
@@ -134,10 +137,11 @@
           "नीचे बटन दबाइए, आपकी जानकारी WhatsApp में तैयार मिलेगी।";
       },
       handoffBtn: "WhatsApp पर भेजें और कीमत जानें",
-      call: "आप हमें कभी भी call कर सकते हैं — पूछताछ 24/7 खुली है।\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
+      call: "आप हमें कभी भी call कर सकते हैं — पूछताछ 24/7 खुली है।\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 + "\nEmail: " + EMAIL +
         "\nतीनों नंबर पर call और WhatsApp दोनों चलता है।",
       callBtn: "Call करें " + PHONE,
       callPrefix: "Call करें ",
+      emailBtn: "Email करें",
       whatsapp: "WhatsApp पर बात करना सबसे तेज़ है। बटन दबाइए, हम 24/7 जवाब देते हैं।",
       whatsappBtn: "WhatsApp खोलें",
       pet: "हम हर तरह के pet का transfer करते हैं, आपकी ज़रूरत के हिसाब से योजना बनाकर। पहले पिकअप शहर बताइए — pet कहाँ से भेजना है?",
@@ -172,14 +176,18 @@
     return { label: L.callPrefix + display, kind: "call", url: "tel:+91" + number };
   }
   function primaryCall(L) { return callBtn(L, "93050 32260", "9305032260"); }
+  function emailBtn(L) {
+    return { label: L.emailBtn, kind: "email",
+      url: "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Price quote enquiry") };
+  }
   function contactLinks(L, waLabel, waText) {
-    return [waBtn(L, waLabel, waText), primaryCall(L)];
+    return [waBtn(L, waLabel, waText), primaryCall(L), emailBtn(L)];
   }
   function allContactLinks(L) {
     return [callBtn(L, "93050 32260", "9305032260"),
       callBtn(L, "88999 96680", "8899996680"),
       callBtn(L, "70684 32513", "7068432513"),
-      waBtn(L)];
+      waBtn(L), emailBtn(L)];
   }
   function withLinks(reply, links) {
     reply.links = links;
@@ -217,7 +225,7 @@
       return withLinks({
         text: L.handoff(state.service || "Transport", state.pickup, state.delivery),
         state: state
-      }, [waBtn(L, L.handoffBtn, summary), primaryCall(L)]);
+      }, [waBtn(L, L.handoffBtn, summary), primaryCall(L), emailBtn(L)]);
     }
 
 
@@ -252,7 +260,7 @@
           var sum = "Hello Vashu Car Carrier, I want a price quote.\nService: " + svc +
             "\nPickup city: " + p + "\nDelivery city: " + d;
           return withLinks({ text: L.handoff(svc, p, d), state: state },
-            [waBtn(L, L.handoffBtn, sum), primaryCall(L)]);
+            [waBtn(L, L.handoffBtn, sum), primaryCall(L), emailBtn(L)]);
         }
       }
     }
