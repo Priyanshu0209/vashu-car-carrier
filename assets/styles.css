@@ -107,9 +107,6 @@ details.faq p{color:var(--muted);margin:.6rem 0 0}
 .cta-band h2{margin:0 0 .5rem;font-size:clamp(1.5rem,3vw,2.1rem)}
 .cta-band p{margin:0 auto 1.4rem;max-width:38rem;color:#fff3e8}
 .cta-band .hero-ctas{justify-content:center}
-.ad-slot{border:2px dashed #d8c9a8;background:#fdfaf3;border-radius:14px;min-height:110px;
-  display:flex;align-items:center;justify-content:center;color:#9a8a68;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;margin:2rem 0}
-.ad-slot:empty::before{content:"Advertisement"}
 /* page hero (inner) */
 .page-hero{background:linear-gradient(160deg,var(--navy),#1d6484);color:#fff;padding:2.8rem 0 3rem}
 .page-hero h1{font-size:clamp(1.9rem,4vw,2.7rem);margin:.4rem 0 .6rem;line-height:1.15}

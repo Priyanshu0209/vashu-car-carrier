@@ -77,21 +77,6 @@
     el.textContent = new Date().getFullYear();
   });
 
-  // AdSense: only loads when a real publisher ID is configured in config.js.
-  var cfg = window.VCC_CONFIG || {};
-  if (cfg.adsensePublisherId) {
-    var s = document.createElement("script");
-    s.async = true;
-    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-      encodeURIComponent(cfg.adsensePublisherId);
-    s.crossOrigin = "anonymous";
-    document.head.appendChild(s);
-    document.querySelectorAll(".ad-slot").forEach(function (slot) {
-      slot.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' +
-        cfg.adsensePublisherId + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    });
-  }
 
   // Enquiry forms -> backend API -> WhatsApp deep link
   document.querySelectorAll("form.enquiry").forEach(function (form) {
@@ -232,8 +217,8 @@
       if (chatState === 1) return;
       chatState = 1;
       if (openAfter) chatLaunch.innerHTML = '<span class="chat-dot" aria-hidden="true"></span>Loading chat\u2026';
-      loadScript("/assets/chat-core.js?v=20261220j", function () {
-        loadScript("/assets/chat.js?v=20261220j", function () {
+      loadScript("/assets/chat-core.js?v=20261220k", function () {
+        loadScript("/assets/chat.js?v=20261220k", function () {
           chatState = 2;
           chatLaunch.innerHTML = chatLabel;
           if (openAfter) chatLaunch.click();

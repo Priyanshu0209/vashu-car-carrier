@@ -47,13 +47,8 @@ building the WhatsApp link in the browser, so no enquiry is ever lost.
 3. **Google Business Profile** — create/claim the listing for each office with the
    exact name "Vashu Car Carrier", same phone numbers and address as this site,
    and add the website URL. Verification is done by the business owner.
-4. **AdSense (earning from ads)** — ad slots are already placed on the site and
-   stay empty until approved. After the domain is live with real traffic:
-   apply at Google AdSense, then (a) paste the publisher ID into
-   `assets/config.js` (`adsensePublisherId`), and (b) replace `ads.txt` with the
-   line AdSense provides. Ads only load when a real publisher ID is configured.
-   Approval is Google's decision and normally needs an established site with
-   original content and traffic — it is not instant.
+4. **Advertisements** — removed for now (20 Dec 2026). They can be re-added
+   later, after the domain is live and Google AdSense approval is received.
 5. **Email** — vashucarcarrier@gmail.com is shown in the footer, contact page,
    topbar (desktop), chatbot and schema.
 

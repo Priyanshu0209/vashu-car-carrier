@@ -84,7 +84,7 @@ check("home mentions 50% advance", html.index.includes("50% advance"));
 check("home mentions 20+ years", html.index.includes("20+"));
 check("kanpur address present", html.contact.includes("Hanumant Vihar") && html.contact.includes("208021"));
 check("lucknow address with PIN 226012", html.contact.includes("E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"));
-check("ad slots present but empty of fake ads", html.index.includes("ad-slot") && !html.index.includes("ca-pub-"));
+check("no advertisement sections on any page", Object.values(html).every(h => !h.includes("ad-slot") && !h.toLowerCase().includes("adsense")));
 
 // internal links resolve to pages
 const known = new Set(["/", ...pages.map(p => "/" + p)]);
@@ -105,7 +105,7 @@ check("sitemap lists all main pages", ["/car-transport","/pet-transfer","/routes
 const robots = readFileSync(new URL("../robots.txt", import.meta.url), "utf8");
 check("robots points to sitemap", robots.includes("Sitemap: https://vashucarcarrier.in/sitemap.xml"));
 const cfg = readFileSync(new URL("../assets/config.js", import.meta.url), "utf8");
-check("adsense id empty by default", cfg.includes('adsensePublisherId: ""'));
+check("no adsense config or ads.txt", !cfg.toLowerCase().includes("adsense") && !existsSync(new URL("../ads.txt", import.meta.url)));
 const schemaOk = (() => { try {
   const m = html.index.match(/application\/ld\+json">([^<]+)</);
   const j = JSON.parse(m[1]);
@@ -314,9 +314,9 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220j") && html.index.includes("styles.css?v=20261220j"));
+check("asset version bumped", html.index.includes("app.js?v=20261220k") && html.index.includes("styles.css?v=20261220k"));
 check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));
-check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220j") && appJs.includes("Loading chat"));
+check("speed: lazy chat loader in app.js", appJs.includes("Lazy chatbot") && appJs.includes("chat-core.js?v=20261220k") && appJs.includes("Loading chat"));
 check("speed: map facade handler in app.js", appJs.includes("data-map-src") && appJs.includes("createElement(\"iframe\")"));
 
 // ---- logo ----
@@ -327,7 +327,7 @@ const markSvg = readFileSync(asset("logo-mark.svg"), "utf8");
 const lockupSvg = readFileSync(asset("logo.svg"), "utf8");
 check("logo mark is original V-road design", markSvg.includes("#e86a17") && markSvg.includes("stroke-dasharray"));
 check("logo lockup has wordmark + tagline", lockupSvg.includes("VASHU") && lockupSvg.includes("CAR CARRIER") && lockupSvg.includes("Any city to any city in India"));
-check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220j"')));
+check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220k"')));
 check("footer logo on all pages", pages.every(p => html[p].includes('class="foot-logo"')));
 check("favicon + apple icon on all pages", pages.every(p =>
   html[p].includes("/assets/favicon.svg") && html[p].includes("/assets/favicon.ico") && html[p].includes("/assets/apple-touch-icon.png")));
