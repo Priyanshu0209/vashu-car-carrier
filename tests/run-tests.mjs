@@ -225,5 +225,26 @@ check("location: non-numeric coords rejected", !!validateEnquiry({ ...good, pick
 check("location: half coords rejected", !!validateEnquiry({ ...good, pickupLat: "26.44" }).error);
 check("location: empty coords still fine (free-typed city)", !!validateEnquiry({ ...good, pickupLat: "", pickupLng: "" }).data);
 
+
+// ---- Pan-India framing (not Kanpur/Lucknow-only) ----
+check("pan-india framing: home hero any city to any city", html.index.includes("Any city to any city in India"));
+check("pan-india framing: home doorstep pickup", html.index.includes("pick up from your doorstep"));
+check("pan-india framing: home routes across India", html.index.includes("Popular routes across India") && html.index.includes("Delhi <b>→</b> Mumbai"));
+check("pan-india framing: home pickup-from-my-city FAQ", html.index.includes("Do you pick up from my city?"));
+for (const p of ["car-transport","bike-transport","pet-transfer","household-shifting"]) {
+  const title = (html[p].match(/<title>(.*?)<\/title>/) || [])[1] || "";
+  check(`pan-india framing: ${p} title not Kanpur/Lucknow-led`, !/Kanpur|Lucknow/.test(title));
+  check(`pan-india framing: ${p} anywhere-to-anywhere copy`, /any city to any city|anywhere in India to anywhere in India/i.test(html[p]));
+}
+check("pan-india framing: routes varied regions", html.routes.includes("Bengaluru <b>→</b> Hyderabad") && html.routes.includes("Kolkata <b>→</b> Chennai") && html.routes.includes("Pune <b>→</b> Goa"));
+check("pan-india framing: routes every-state line", html.routes.includes("Pickup and delivery available in every state") && html.routes.includes("if your city is not listed, ask us"));
+check("pan-india framing: faq pickup question", html.faq.includes("Do you pick up from my city?") && html.faq.includes("anywhere in India to anywhere in India"));
+const allHtml = Object.values(html).join("\n");
+check("pan-india framing: no boundary phrases", !/Kanpur\/Lucknow to anywhere|From Kanpur or Lucknow to any city|home bases|Kanpur and Lucknow bases|Popular routes from Kanpur/.test(allHtml));
+check("pan-india framing: topbar anywhere first", html.index.includes("Pickup &amp; delivery anywhere in India · Offices in Kanpur"));
+check("pan-india framing: schema areaServed India", html.index.includes('"areaServed": {"@type": "Country", "name": "India"}'));
+const chatSrc = readFileSync(new URL("../assets/chat-core.js", import.meta.url), "utf8");
+check("pan-india framing: chatbot anywhere-first all languages", chatSrc.includes("any city in India to any city in India") && chatSrc.includes("kisi bhi city se kisi bhi city tak") && chatSrc.includes("किसी भी शहर से किसी भी शहर तक") && !chatSrc.includes("Kanpur/Lucknow to anywhere"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
