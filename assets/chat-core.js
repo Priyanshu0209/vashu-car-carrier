@@ -71,6 +71,7 @@
       call: "You can call us any time — enquiries are open 24/7.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
         "\nAll three numbers work for calls and WhatsApp.",
       callBtn: "Call " + PHONE,
+      callPrefix: "Call ",
       whatsapp: "WhatsApp is the fastest way to talk. Tap the button — we reply 24/7.",
       whatsappBtn: "Open WhatsApp",
       pet: "We transfer all types of pets, planned as per your requirement. First, please tell me the pickup city — from where should the pet be sent?",
@@ -103,6 +104,7 @@
       call: "Aap humein kabhi bhi call kar sakte hain — enquiry 24/7 open hai.\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
         "\nTeeno number par call aur WhatsApp dono chalta hai.",
       callBtn: "Call karo " + PHONE,
+      callPrefix: "Call karo ",
       whatsapp: "WhatsApp par baat karna sabse fast hai. Button dabaiye, hum 24/7 reply karte hain.",
       whatsappBtn: "WhatsApp kholo",
       pet: "Hum har type ke pet ka transfer karte hain, aapki requirement ke hisaab se plan karke. Pehle pickup city bata dijiye — pet kahan se bhejna hai?",
@@ -135,6 +137,7 @@
       call: "आप हमें कभी भी call कर सकते हैं — पूछताछ 24/7 खुली है।\n" + PHONE + "\n" + PHONE2 + "\n" + PHONE3 +
         "\nतीनों नंबर पर call और WhatsApp दोनों चलता है।",
       callBtn: "Call करें " + PHONE,
+      callPrefix: "Call करें ",
       whatsapp: "WhatsApp पर बात करना सबसे तेज़ है। बटन दबाइए, हम 24/7 जवाब देते हैं।",
       whatsappBtn: "WhatsApp खोलें",
       pet: "हम हर तरह के pet का transfer करते हैं, आपकी ज़रूरत के हिसाब से योजना बनाकर। पहले पिकअप शहर बताइए — pet कहाँ से भेजना है?",
@@ -157,6 +160,32 @@
       switched: "ठीक है, अब मैं आपसे हिंदी में बात करूँगा। बताइए, क्या मदद करूँ — car, bike, pet या घर shifting?"
     }
   };
+
+
+  // Direct-contact buttons shown under bot messages that mention call/WhatsApp,
+  // so the user can contact in one tap instead of copying a number.
+  function waBtn(L, label, text) {
+    return { label: label || L.whatsappBtn, kind: "whatsapp",
+      url: waLink(text || "Hello Vashu Car Carrier, I want a price quote.") };
+  }
+  function callBtn(L, display, number) {
+    return { label: L.callPrefix + display, kind: "call", url: "tel:+91" + number };
+  }
+  function primaryCall(L) { return callBtn(L, "93050 32260", "9305032260"); }
+  function contactLinks(L, waLabel, waText) {
+    return [waBtn(L, waLabel, waText), primaryCall(L)];
+  }
+  function allContactLinks(L) {
+    return [callBtn(L, "93050 32260", "9305032260"),
+      callBtn(L, "88999 96680", "8899996680"),
+      callBtn(L, "70684 32513", "7068432513"),
+      waBtn(L)];
+  }
+  function withLinks(reply, links) {
+    reply.links = links;
+    reply.link = links[0]; // backward compatibility
+    return reply;
+  }
 
   // state: {step, service, pickup, delivery, lang}
   function replyFor(rawText, state) {
@@ -185,11 +214,10 @@
       var summary = "Hello Vashu Car Carrier, I want a price quote.\nService: " +
         (state.service || "Transport") + "\nPickup city: " + state.pickup +
         "\nDelivery city: " + state.delivery;
-      return {
+      return withLinks({
         text: L.handoff(state.service || "Transport", state.pickup, state.delivery),
-        link: { label: L.handoffBtn, url: waLink(summary) },
         state: state
-      };
+      }, [waBtn(L, L.handoffBtn, summary), primaryCall(L)]);
     }
 
 
@@ -223,18 +251,17 @@
           state.service = svc; state.pickup = p; state.delivery = d; state.step = null;
           var sum = "Hello Vashu Car Carrier, I want a price quote.\nService: " + svc +
             "\nPickup city: " + p + "\nDelivery city: " + d;
-          return { text: L.handoff(svc, p, d),
-            link: { label: L.handoffBtn, url: waLink(sum) }, state: state };
+          return withLinks({ text: L.handoff(svc, p, d), state: state },
+            [waBtn(L, L.handoffBtn, sum), primaryCall(L)]);
         }
       }
     }
 
     if (has(t, ["call now", "call karo", "phone", "number", "contact", "sampark", "फ़ोन", "फोन", "नंबर"])) {
-      return { text: L.call, link: { label: L.callBtn, url: "tel:+919305032260" }, state: state };
+      return withLinks({ text: L.call, state: state }, allContactLinks(L));
     }
     if (has(t, ["whatsapp", "talk on whatsapp", "chat karo"])) {
-      return { text: L.whatsapp,
-        link: { label: L.whatsappBtn, url: waLink("Hello Vashu Car Carrier, I want a price quote.") }, state: state };
+return withLinks({ text: L.whatsapp, state: state }, contactLinks(L));
     }
     if (hasWord(t, ["pet", "kutta", "dog", "billi", "cat", "janwar", "puppy"]) || has(t, ["कुत्ता", "बिल्ली", "जानवर"])) {
       state.service = "Pet Transfer"; state.step = "pickup";
@@ -253,43 +280,45 @@
       return { text: L.car, state: state };
     }
     if (has(t, ["advance", "booking", "book karna", "बुकिंग"])) {
-      return { text: L.booking,
-        link: { label: L.bookingBtn, url: waLink("Hello Vashu Car Carrier, I want to book transport.") }, state: state };
+return withLinks({ text: L.booking, state: state },
+        contactLinks(L, L.bookingBtn, "Hello Vashu Car Carrier, I want to book transport."));
     }
     if (has(t, ["price", "kitna", "rate", "charge", "cost", "paisa", "quote", "get price", "daam", "bhaada", "bhada", "कीमत", "कितना"])) {
       state.step = "service-pick";
-      return { text: L.price, state: state };
+      return withLinks({ text: L.price, state: state }, contactLinks(L));
     }
     if (has(t, ["book", "payment", "confirm"])) {
-      return { text: L.booking,
-        link: { label: L.bookingBtn, url: waLink("Hello Vashu Car Carrier, I want to book transport.") }, state: state };
+return withLinks({ text: L.booking, state: state },
+        contactLinks(L, L.bookingBtn, "Hello Vashu Car Carrier, I want to book transport."));
     }
     if (has(t, ["document", "papers", "rc", "kagaz", "kagaj", "दस्तावेज़", "दस्तावेज", "कागज़", "कागज"])) {
-      return { text: L.documents, state: state };
+      return withLinks({ text: L.documents, state: state }, contactLinks(L));
     }
     if (has(t, ["insurance", "bima", "damage", "suraksha", "बीमा"])) {
-      return { text: L.insurance,
-        link: { label: L.insuranceBtn, url: waLink("Hello, please share insurance details for my move.") }, state: state };
+return withLinks({ text: L.insurance, state: state },
+        contactLinks(L, L.insuranceBtn, "Hello, please share insurance details for my move."));
     }
     if (has(t, ["time", "kitne din", "delivery", "kab pahunchega", "days", "कितने दिन"])) {
-      return { text: L.time, state: state };
+      return withLinks({ text: L.time, state: state }, contactLinks(L));
     }
     if (has(t, ["kanpur", "lucknow", "office", "address", "kahan hai", "location", "कानपुर", "लखनऊ", "पता", "कार्यालय"])) {
-      return { text: L.office, state: state };
+      return withLinks({ text: L.office, state: state }, contactLinks(L));
     }
     if (has(t, ["review", "rating", "feedback"])) {
-      return { text: L.review, link: { label: L.reviewBtn, url: "/reviews" }, state: state };
+      return withLinks({ text: L.review, state: state },
+        [{ label: L.reviewBtn, url: "/reviews", kind: "page" }].concat(contactLinks(L)));
     }
     if (hasWord(t, ["hello", "hi", "namaste", "hey", "hii"]) || has(t, ["नमस्ते"])) {
-      return { text: L.greeting, state: state };
+      return withLinks({ text: L.greeting, state: state }, contactLinks(L));
     }
     if (has(t, ["thank", "dhanyavaad", "shukriya", "ok", "theek", "धन्यवाद", "शुक्रिया"])) {
-      return { text: L.thanks, state: state };
+      return withLinks({ text: L.thanks, state: state }, contactLinks(L));
     }
-    return { text: L.fallback, state: state };
+    return withLinks({ text: L.fallback, state: state }, contactLinks(L));
   }
 
-  var api = { replyFor: replyFor, QUICK: QUICK, GREETING: GREETING, waLink: waLink, detectLang: detectLang };
+  var api = { replyFor: replyFor, QUICK: QUICK, GREETING: GREETING,
+    GREETING_LINKS: contactLinks(T.en), waLink: waLink, detectLang: detectLang };
   root.VCCChat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

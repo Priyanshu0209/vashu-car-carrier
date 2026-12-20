@@ -280,5 +280,34 @@ check("speed: no smooth-scroll delay", css.includes("html{scroll-behavior:auto}"
 check("speed: reviews.js only where needed", !html.about.includes("reviews.js") && html.reviews.includes("reviews.js"));
 check("html: no duplicate ids on home", (() => { const ids=[...html.index.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]); return new Set(ids).size===ids.length; })());
 
+
+// ---- Chatbot direct-contact buttons ----
+const hasBtn = (r, frag) => Array.isArray(r.links) && r.links.some(l => l.url.includes(frag));
+const callReply = chat.replyFor("call now", {});
+check("chat buttons: call answer has 3 call + whatsapp buttons",
+  ["tel:+919305032260","tel:+918899996680","tel:+917068432513","wa.me/919305032260"].every(u => hasBtn(callReply, u)));
+check("chat buttons: whatsapp answer has whatsapp + call",
+  hasBtn(chat.replyFor("talk on whatsapp", {}), "wa.me/") && hasBtn(chat.replyFor("talk on whatsapp", {}), "tel:+91"));
+for (const q of ["price", "booking", "insurance", "documents", "office address", "delivery time", "hello", "thank you", "something else entirely"]) {
+  const r = chat.replyFor(q, {});
+  check(`chat buttons: '${q}' has whatsapp + call buttons`, hasBtn(r, "wa.me/") && hasBtn(r, "tel:+91"));
+}
+check("chat buttons: hinglish labels", chat.replyFor("call karo", {}).links.some(l => l.label.includes("Call karo")));
+check("chat buttons: hindi labels", chat.replyFor("फ़ोन नंबर", {}).links.some(l => l.label.includes("Call करें")));
+check("chat buttons: hinglish price has buttons", hasBtn(chat.replyFor("kitna lagega", {}), "wa.me/"));
+check("chat buttons: hindi insurance has buttons", hasBtn(chat.replyFor("बीमा", {}), "wa.me/"));
+let hs = {}; let hr = chat.replyFor("car transport", hs); hs = hr.state;
+check("chat buttons: no buttons on pickup question", !hr.links);
+hr = chat.replyFor("Kanpur", hs); hs = hr.state;
+check("chat buttons: no buttons on delivery question", !hr.links);
+hr = chat.replyFor("Delhi", hs);
+check("chat buttons: handoff whatsapp + call", hasBtn(hr, "wa.me/") && hasBtn(hr, "tel:+91") && hr.link.url.includes("wa.me/"));
+check("chat buttons: review page + contact", hasBtn(chat.replyFor("review", {}), "/reviews") && hasBtn(chat.replyFor("review", {}), "wa.me/"));
+check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS) && chat.GREETING_LINKS.some(l => l.url.includes("wa.me/")));
+check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
+check("chat buttons: button CSS 44px + whatsapp/call styles",
+  css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
+check("chat buttons: asset version bumped", html.index.includes("chat.js?v=20261220e") && html.index.includes("styles.css?v=20261220e"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

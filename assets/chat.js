@@ -19,17 +19,23 @@
   function scrollDown() {
     requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; });
   }
-  function addMsg(text, who, link) {
+  function addMsg(text, who, links) {
     var div = document.createElement("div");
     div.className = "msg " + who;
     div.innerHTML = esc(text);
-    if (link) {
-      var a = document.createElement("a");
-      a.href = link.url;
-      a.textContent = link.label;
-      if (link.url.indexOf("http") === 0) { a.target = "_blank"; a.rel = "noopener"; }
-      div.appendChild(document.createElement("br"));
-      div.appendChild(a);
+    var list = !links ? [] : (Object.prototype.toString.call(links) === "[object Array]" ? links : [links]);
+    if (list.length) {
+      var row = document.createElement("div");
+      row.className = "chat-actions";
+      list.forEach(function (link) {
+        var a = document.createElement("a");
+        a.href = link.url;
+        a.textContent = link.label;
+        a.className = "chat-action" + (link.kind ? " chat-action-" + link.kind : "");
+        if (link.url.indexOf("http") === 0) { a.target = "_blank"; a.rel = "noopener"; }
+        row.appendChild(a);
+      });
+      div.appendChild(row);
     }
     log.appendChild(div);
     scrollDown();
@@ -42,10 +48,12 @@
     setTimeout(function () {
       var r;
       try { r = window.VCCChat.replyFor(text, state); }
-      catch (e) { r = { text: "Sorry, something went wrong. Please call or WhatsApp us: +91 93050 32260.", state: state }; }
+      catch (e) { r = { text: "Sorry, something went wrong. Please call or WhatsApp us: +91 93050 32260.",
+        links: [{ label: "Open WhatsApp", kind: "whatsapp", url: "https://wa.me/919305032260" },
+          { label: "Call 93050 32260", kind: "call", url: "tel:+919305032260" }], state: state }; }
       state = r.state || state;
       if (typing.parentNode) typing.parentNode.removeChild(typing);
-      addMsg(r.text, "bot", r.link);
+      addMsg(r.text, "bot", r.links || r.link);
       if (state.step) quick.style.display = "none";
       busy = false;
     }, 320);
@@ -53,7 +61,7 @@
   function greet() {
     if (greeted) return;
     greeted = true;
-    addMsg(window.VCCChat.GREETING, "bot");
+    addMsg(window.VCCChat.GREETING, "bot", window.VCCChat.GREETING_LINKS);
     window.VCCChat.QUICK.forEach(function (label) {
       var b = document.createElement("button");
       b.type = "button";
