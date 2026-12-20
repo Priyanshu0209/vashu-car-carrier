@@ -2,7 +2,8 @@
 import { readFileSync, existsSync } from "node:fs";
 import { validateEnquiry, whatsappUrl } from "../api/enquiry.js";
 import health from "../api/health.js";
-import { validateReview, reviewWhatsappUrl } from "../api/review.js";
+import { validateReview, reviewWhatsappUrl, signToken, verifyToken, pinOk, approvalConfigured } from "../api/review.js";
+import { createHash } from "node:crypto";
 import { validateComplaint, complaintWhatsappUrl, complaintMailtoUrl } from "../api/complaint.js";
 import { makeId } from "../api/enquiry.js";
 import brandAsset from "../api/brand-asset.js";
@@ -142,7 +143,19 @@ check("reviews page has form + star picker", html.reviews.includes("review-form"
 check("reviews page states approval flow", html.reviews.includes("approval"));
 check("home has reviews section", html.index.includes("approved-reviews"));
 const approved = JSON.parse(readFileSync(new URL("../assets/reviews.json", import.meta.url), "utf8"));
-check("no fake seeded reviews", Array.isArray(approved) && approved.length === 0);
+check("approved seed review present, no mobile", approved.length === 1 && approved[0].reviewId === "VCC-REV-261220-9N36KC" && !("mobile" in approved[0]));
+const testEnv = { BLOB_READ_WRITE_TOKEN: "x", REVIEW_SECRET: "test-secret",
+  REVIEW_ADMIN_PIN_HASH: createHash("sha256").update("1234").digest("hex") };
+check("approval configured with env", approvalConfigured(testEnv));
+check("approval not configured without env", !approvalConfigured({}));
+const exp = Date.now() + 60000, tok = signToken("VCC-REV-1", "approve", exp, testEnv);
+check("signed token verifies", verifyToken("VCC-REV-1", "approve", exp, tok, testEnv));
+check("tampered token rejected", !verifyToken("VCC-REV-1", "reject", exp, tok, testEnv));
+check("expired token rejected", !verifyToken("VCC-REV-1", "approve", Date.now() - 1, signToken("VCC-REV-1", "approve", Date.now() - 1, testEnv), testEnv));
+check("owner PIN ok / wrong PIN rejected", pinOk("1234", testEnv) && !pinOk("9999", testEnv));
+const waLinks = decodeURIComponent(reviewWhatsappUrl({ ...validateReview(goodReview).data, reviewId: "VCC-REV-1" }, testEnv));
+check("owner whatsapp has site approve link", waLinks.includes("https://vashucarcarrier.in/api/review?action=approve"));
+check("owner whatsapp has site reject link", waLinks.includes("https://vashucarcarrier.in/api/review?action=reject"));
 
 // ---- Chatbot ----
 let st = {};

@@ -13,8 +13,10 @@
   // Render approved reviews from assets/reviews.json
   var box = document.getElementById("approved-reviews");
   if (box) {
-    fetch("/assets/reviews.json")
+    fetch("/api/review?action=list")
       .then(function (r) { return r.json(); })
+      .then(function (d) { return d.reviews || []; })
+      .catch(function () { return fetch("/assets/reviews.json").then(function (r) { return r.json(); }); })
       .then(function (reviews) {
         if (!Array.isArray(reviews) || reviews.length === 0) {
           box.innerHTML =

@@ -67,32 +67,33 @@ Nothing on the site invents prices, reviews, certifications, tracking or
 insurance cover: prices are quoted on call/WhatsApp by distance, booking is
 confirmed with 50% advance, and insurance details are explained on request.
 
-## Customer reviews & moderation
+## Customer reviews & one-tap approval
 
 - Customers submit reviews on `/reviews` (star rating, name, city, service,
-  route, text, optional mobile that is never displayed).
-- `api/review.js` validates the submission (rating 1–5, no links, honeypot,
-  rate limit) and returns a prefilled WhatsApp message to the owner
-  (+91 93050 32260) containing the full review. **Nothing is published
-  automatically** — this is the spam/abuse guard.
-- To publish an approved review, add an entry to `assets/reviews.json` and
-  redeploy (push to GitHub; Vercel redeploys automatically):
+  route, text, optional mobile that is never displayed or stored).
+- The review is stored **pending** in Vercel Blob, and the customer is sent
+  to WhatsApp with a prefilled message to the owner (+91 93050 32260)
+  containing the review plus **Approve / Reject links** on
+  vashucarcarrier.in. Links are HMAC-signed and expire in 7 days.
+- Owner taps a link, enters the **owner PIN**, and the review is published
+  instantly on the Reviews page (approve) or deleted (reject). The PIN stops
+  the customer approving their own review from the WhatsApp text they send.
+- Approved reviews are served by `GET /api/review?action=list` (seed reviews
+  in `lib/seed-reviews.js` + approved Blob reviews; mobile never included).
 
-```json
-[
-  {
-    "rating": 5,
-    "name": "Customer Name",
-    "city": "Kanpur",
-    "service": "Car Transport",
-    "route": "Kanpur to Delhi",
-    "text": "The customer's exact words."
-  }
-]
-```
+### One-time setup in Vercel (free)
 
-- Never add a review the customer did not actually give. The file starts
-  empty and the site honestly invites the first review.
+1. Vercel project → **Storage** → create a **Blob** store and connect it to
+   this project (adds `BLOB_READ_WRITE_TOKEN` automatically).
+2. Project → **Settings → Environment Variables**, add for Production:
+   - `REVIEW_SECRET` — any long random text (30+ characters).
+   - `REVIEW_ADMIN_PIN_HASH` — SHA-256 hex of the owner PIN the owner will
+     type. Generate locally: `printf 'YOURPIN' | sha256sum` — never commit
+     the PIN itself.
+3. Redeploy. Until this setup is done, reviews fall back to the old
+   WhatsApp-only approval message and seed reviews still show.
+
+- Never add a review the customer did not actually give.
 - Optional env var `REVIEW_WEBHOOK_URL`: if set, pending reviews are also
   POSTed as JSON to that endpoint.
 
