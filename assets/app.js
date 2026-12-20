@@ -36,7 +36,7 @@
     }
   });
 
-  // Mobile menu — side drawer (slides from right) with card-style links.
+  // Mobile menu — top sheet sliding down from under the header, card links.
   // Built from the existing desktop nav so pages need no extra markup.
   var menuBtn = document.querySelector(".menu-btn");
   var nav = document.querySelector("nav.main");
@@ -69,19 +69,24 @@
     drawer.setAttribute("aria-label", "Menu");
     drawer.setAttribute("aria-hidden", "true");
     drawer.innerHTML =
-      '<div class="drawer-head"><a class="drawer-brand" href="/">' +
-      '<img src="/assets/logo-mark.svg?v=20261220k" alt="" width="40" height="40">' +
-      '<span><b>Vashu Car Carrier</b><span>Any city to any city</span></span></a>' +
-      '<button type="button" class="drawer-close" aria-label="Close menu">✕</button></div>' +
       '<nav class="drawer-links" aria-label="Mobile">' + linksHtml + "</nav>" +
       '<div class="drawer-foot"><a class="btn btn-call" href="tel:+919305032260">Call Now</a>' +
       '<a class="btn btn-wa" href="https://wa.me/919305032260?text=Hello%20Vashu%20Car%20Carrier%2C%20I%20want%20a%20price%20quote." target="_blank" rel="noopener">WhatsApp</a>' +
       '<p>24/7 enquiry · +91 93050 32260</p></div>';
     document.body.appendChild(overlay);
     document.body.appendChild(drawer);
-    var closeBtn = drawer.querySelector(".drawer-close");
+    var header = document.querySelector("header.site");
+
+    function placeSheet() {
+      // Anchor the sheet right under the sticky header, whatever its height.
+      var h = header ? header.getBoundingClientRect().bottom : 72;
+      document.documentElement.style.setProperty("--menu-top", Math.round(h) + "px");
+    }
+    placeSheet();
+    window.addEventListener("resize", placeSheet);
 
     function setMenu(open) {
+      if (open) placeSheet();
       document.body.classList.toggle("menu-open", open);
       drawer.classList.toggle("open", open);
       overlay.classList.toggle("open", open);
@@ -89,13 +94,10 @@
       menuBtn.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       menuBtn.setAttribute("aria-label", open ? "Close menu" : "Menu");
-      if (open) closeBtn.focus();
-      else menuBtn.focus();
     }
     menuBtn.addEventListener("click", function () {
       setMenu(!drawer.classList.contains("open"));
     });
-    closeBtn.addEventListener("click", function () { setMenu(false); });
     overlay.addEventListener("click", function () { setMenu(false); });
     drawer.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("a")) setMenu(false);
