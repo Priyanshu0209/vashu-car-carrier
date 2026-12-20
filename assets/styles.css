@@ -134,7 +134,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
 .sticky-actions{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:.6rem;padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom));
   background:rgba(251,247,239,.97);border-top:1px solid var(--line)}
 .sticky-actions a{flex:1;justify-content:center}
-@media(max-width:920px){
+@media(max-width:1080px){
   .hero .wrap,.split{grid-template-columns:1fr}
   .foot-grid{grid-template-columns:1fr 1fr}
   nav.main{display:none;position:absolute;top:100%;left:0;right:0;background:var(--paper);flex-direction:column;
@@ -340,3 +340,12 @@ form.complaint-form,form.callback-form{display:grid;gap:.8rem}
 .gallery-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.4rem}
 .gallery-videos video{width:100%;max-height:420px;aspect-ratio:9/16;object-fit:cover;border-radius:var(--radius);background:#0b2233;display:block}
 @media(max-width:640px){.gallery{grid-template-columns:1fr 1fr}}
+
+.insta-btn{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .85rem;border-radius:999px;text-decoration:none;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);box-shadow:0 6px 16px rgba(220,39,67,.28);white-space:nowrap;transition:transform .18s,box-shadow .18s}
+.insta-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(220,39,67,.36)}
+.card{transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(18,58,77,.14);border-color:#f0c9a8}
+.card .icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#fff3e6,#ffe3c7);box-shadow:inset 0 0 0 1px #f5d3ae,0 8px 18px rgba(232,106,23,.16)}
+@media(max-width:420px){.insta-btn span{display:none}.insta-btn{padding:.55rem}.brand span span{display:none}}
+html,body{overflow-x:hidden}
+img,video,svg{max-width:100%}
