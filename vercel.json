@@ -70,6 +70,18 @@
     {
       "source": "/assets/favicon.ico",
       "destination": "/api/brand-asset?name=ico"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/api/brand-asset?name=ico"
+    },
+    {
+      "source": "/icon-192.png",
+      "destination": "/api/brand-asset?name=icon192"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/api/brand-asset?name=apple"
     }
   ],
   "redirects": [

@@ -60,8 +60,11 @@ check("health endpoint ok", status === 200 && body.ok === true);
 const routePages = ["kanpur-to-delhi-car-transport","kanpur-to-mumbai-car-transport",
   "kanpur-to-bengaluru-car-transport","lucknow-to-delhi-car-transport",
   "lucknow-to-mumbai-car-transport","lucknow-to-hyderabad-car-transport"];
+const seoPages = ["car-transport-kanpur","car-transport-lucknow","packers-and-movers-kanpur",
+  "packers-and-movers-lucknow","bike-transport-kanpur","household-shifting-kanpur",
+  "pet-transfer-kanpur","vehicle-transport-india","car-shifting-charges","car-transport-near-me"];
 const pages = ["index","car-transport","bike-transport","pet-transfer","household-shifting",
-  "routes","reviews","about","faq","contact","support","privacy-policy","terms","404", ...routePages];
+  "routes","reviews","about","faq","contact","support","privacy-policy","terms","404", ...routePages, ...seoPages];
 const html = {};
 for (const p of pages) {
   const f = new URL(`../${p}.html`, import.meta.url);
@@ -96,7 +99,7 @@ let broken = [];
 for (const p of pages) {
   for (const m of html[p].matchAll(/href="(\/[^"#]*)"/g)) {
     const href = m[1];
-    if (href.startsWith("/assets/")) {
+    if (href.startsWith("/assets/") || /\.(ico|png|svg)$/.test(href)) {
       if (!existsSync(new URL(".." + href, import.meta.url))) broken.push(p + " -> " + href);
     } else if (!known.has(href)) broken.push(p + " -> " + href);
   }
@@ -351,7 +354,12 @@ check("logo lockup has wordmark + tagline", lockupSvg.includes("VASHU") && locku
 check("header logo on all pages", pages.every(p => html[p].includes('src="/assets/logo-mark.svg?v=20261220k"')));
 check("footer logo on all pages", pages.every(p => html[p].includes('class="foot-logo"')));
 check("favicon + apple icon on all pages", pages.every(p =>
-  html[p].includes("/assets/favicon.svg") && html[p].includes("/assets/favicon.ico") && html[p].includes("/assets/apple-touch-icon.png")));
+  html[p].includes('href="/favicon.ico"') && html[p].includes('href="/icon-192.png"') &&
+  html[p].includes("/assets/favicon.svg") && html[p].includes('href="/apple-touch-icon.png"')));
+check("root favicon files exist (Google search logo)", ["favicon.ico","icon-192.png","apple-touch-icon.png"]
+  .every(f => existsSync(new URL("../" + f, import.meta.url))));
+check("favicon links have no query string", pages.every(p =>
+  !/rel="(?:icon|apple-touch-icon)" href="[^"]*\?/.test(html[p])));
 check("og image is new logo PNG", pages.every(p => html[p].includes("og-image.png") && !html[p].includes("og-cover")));
 check("schema logo points to logo.png", html.index.includes('"logo": "https://vashucarcarrier.in/assets/logo.png"'));
 check("no GST number / no Facebook on site", pages.every(p => !/GSTIN|facebook\.com/i.test(html[p])));
@@ -548,6 +556,72 @@ check("route pages: 20+ years + own vehicles", routePages.every(slug =>
     appJs.includes("scrollIntoView") && appJs.includes("URLSearchParams"));
   check("css: route cards hover/focus + enquiry scroll margin",
     css.includes(".route-tags li:hover") && css.includes("#enquiry{scroll-margin-top"));
+}
+
+// ---- SEO landing pages (city / search intent) ----
+{
+  const seoInfo = {
+    "car-transport-kanpur": ["Car Transport", "Kanpur"],
+    "car-transport-lucknow": ["Car Transport", "Lucknow"],
+    "packers-and-movers-kanpur": ["Household Shifting", "Kanpur"],
+    "packers-and-movers-lucknow": ["Household Shifting", "Lucknow"],
+    "bike-transport-kanpur": ["Bike Transport", "Kanpur"],
+    "household-shifting-kanpur": ["Household Shifting", "Kanpur"],
+    "pet-transfer-kanpur": ["Pet Transfer", "Kanpur"],
+    "vehicle-transport-india": ["Car Transport", null],
+    "car-shifting-charges": ["Car Transport", null],
+    "car-transport-near-me": ["Car Transport", null],
+  };
+  const titles = new Set(), descs = new Set(), h1s = new Set();
+  for (const slug of seoPages) {
+    const [service, pickup] = seoInfo[slug];
+    const h = html[slug];
+    const title = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
+    const desc = (h.match(/name="description" content="([^"]+)"/) || [])[1] || "";
+    const h1 = (h.match(/<h1>(.*?)<\/h1>/) || [])[1] || "";
+    titles.add(title); descs.add(desc); h1s.add(h1);
+    check(`seo ${slug}: canonical + og url exact`,
+      h.includes(`rel="canonical" href="https://vashucarcarrier.in/${slug}"`) &&
+      h.includes(`property="og:url" content="https://vashucarcarrier.in/${slug}"`));
+    check(`seo ${slug}: enquiry form, service preselected`,
+      h.includes('form class="enquiry"') && h.includes(`<option selected>${service}</option>`));
+    check(`seo ${slug}: pickup ${pickup ? "prefilled " + pickup : "left for user"}`,
+      pickup ? h.includes(`name="pickup" required value="${pickup}"`)
+             : h.includes('name="pickup" required placeholder='));
+    check(`seo ${slug}: FAQ section + FAQ schema`,
+      h.includes('details class="faq"') && h.includes('"@type": "FAQPage"') || h.includes('"@type":"FAQPage"'));
+    check(`seo ${slug}: honest price/advance/insurance`,
+      h.includes("50% advance") && /price[^<]{0,90}(call or WhatsApp|distance)/i.test(h) &&
+      h.includes("Insurance details are explained on request") &&
+      !/insurance (is )?included|free insurance/i.test(h));
+    check(`seo ${slug}: real facts (20+ years, own vehicles, PAN India)`,
+      h.includes("20+") && h.includes("own vehicles") &&
+      h.includes("anywhere in India to anywhere in India"));
+    check(`seo ${slug}: offices + all numbers`,
+      h.includes("Hanumant Vihar") && h.includes("Maan Sarovar Yojna") &&
+      h.includes("93050 32260") && h.includes("88999 96680") && h.includes("70684 32513"));
+    check(`seo ${slug}: no GST/Facebook/GPS/invented price`,
+      !/GSTIN|\bGST\b|facebook\.com|GPS|live tracking/i.test(h) && !/₹\s?\d/.test(h));
+    check(`seo ${slug}: chat + sticky + instagram`,
+      h.includes("chat-panel") && h.includes("sticky-actions") &&
+      h.includes("instagram.com/vashucarcarrier"));
+    check(`seo ${slug}: substantial unique copy`, h.length > 15000);
+    check(`home links ${slug}`, html.index.includes(`href="/${slug}"`));
+    check(`routes links ${slug}`, html.routes.includes(`href="/${slug}"`));
+    check(`sitemap lists ${slug}`, sitemap.includes(`https://vashucarcarrier.in/${slug}`));
+  }
+  check("seo pages: unique titles", titles.size === seoPages.length);
+  check("seo pages: unique meta descriptions", descs.size === seoPages.length);
+  check("seo pages: unique H1s", h1s.size === seoPages.length);
+  check("sitemap: 29 urls total", (sitemap.match(/<loc>/g) || []).length === 29);
+  check("car-transport links city/charges pages",
+    ["car-transport-kanpur","car-transport-lucknow","vehicle-transport-india","car-shifting-charges","car-transport-near-me"]
+      .every(s => html["car-transport"].includes(`href="/${s}"`)));
+  check("bike-transport links bike-kanpur", html["bike-transport"].includes('href="/bike-transport-kanpur"'));
+  check("household links household/packers pages",
+    ["household-shifting-kanpur","packers-and-movers-kanpur","packers-and-movers-lucknow"]
+      .every(s => html["household-shifting"].includes(`href="/${s}"`)));
+  check("pet links pet-kanpur", html["pet-transfer"].includes('href="/pet-transfer-kanpur"'));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
