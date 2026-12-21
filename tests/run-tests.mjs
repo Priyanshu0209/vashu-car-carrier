@@ -57,8 +57,11 @@ health({}, { status(c) { status = c; return { json(b) { body = b; } }; } });
 check("health endpoint ok", status === 200 && body.ok === true);
 
 // ---- Pages ----
+const routePages = ["kanpur-to-delhi-car-transport","kanpur-to-mumbai-car-transport",
+  "kanpur-to-bengaluru-car-transport","lucknow-to-delhi-car-transport",
+  "lucknow-to-mumbai-car-transport","lucknow-to-hyderabad-car-transport"];
 const pages = ["index","car-transport","bike-transport","pet-transfer","household-shifting",
-  "routes","reviews","about","faq","contact","support","privacy-policy","terms","404"];
+  "routes","reviews","about","faq","contact","support","privacy-policy","terms","404", ...routePages];
 const html = {};
 for (const p of pages) {
   const f = new URL(`../${p}.html`, import.meta.url);
@@ -476,6 +479,55 @@ check("security: CSP present, no unsafe script", (secHeaders["Content-Security-P
 check("security: permissions policy present", (secHeaders["Permissions-Policy"]||"").includes("camera=()"));
 check("security: lib/tests not public", (vcfg.redirects||[]).some(r=>r.source.startsWith("/lib/")) && (vcfg.redirects||[]).some(r=>r.source.startsWith("/tests/")));
 check("security: angle brackets stripped from enquiry", !validateEnquiry({...good, name:"<b>Test</b>"}).data.name.includes("<"));
+
+
+// ---- Route landing pages ----
+const routeInfo = {
+  "kanpur-to-delhi-car-transport": ["Kanpur","Delhi","1423, Hanumant Vihar, Naubasta, Kanpur, Uttar Pradesh 208021"],
+  "kanpur-to-mumbai-car-transport": ["Kanpur","Mumbai","1423, Hanumant Vihar, Naubasta, Kanpur, Uttar Pradesh 208021"],
+  "kanpur-to-bengaluru-car-transport": ["Kanpur","Bengaluru","1423, Hanumant Vihar, Naubasta, Kanpur, Uttar Pradesh 208021"],
+  "lucknow-to-delhi-car-transport": ["Lucknow","Delhi","E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"],
+  "lucknow-to-mumbai-car-transport": ["Lucknow","Mumbai","E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"],
+  "lucknow-to-hyderabad-car-transport": ["Lucknow","Hyderabad","E-4/447, Sector 'O', Maan Sarovar Yojna, Lucknow, Uttar Pradesh 226012"],
+};
+const routeTitles = new Set(), routeDescs = new Set();
+for (const slug of routePages) {
+  const [from, to, office] = routeInfo[slug];
+  const h = html[slug];
+  const title = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
+  const desc = (h.match(/name="description" content="([^"]+)"/) || [])[1] || "";
+  routeTitles.add(title); routeDescs.add(desc);
+  check(`route ${slug}: title names route`, title.includes(`${from} to ${to} Car Transport`));
+  check(`route ${slug}: meta description names route`, desc.includes(`from ${from} to ${to}`));
+  check(`route ${slug}: canonical + og url exact`, h.includes(`rel="canonical" href="https://vashucarcarrier.in/${slug}"`) &&
+    h.includes(`property="og:url" content="https://vashucarcarrier.in/${slug}"`));
+  check(`route ${slug}: H1 names route`, h.includes(`<h1>${from} to ${to} car transport</h1>`));
+  check(`route ${slug}: pickup office address`, h.includes(office));
+  check(`route ${slug}: enquiry form prefilled route`, h.includes('form class="enquiry"') &&
+    h.includes(`name="pickup" required value="${from}"`) && h.includes(`name="delivery" required value="${to}"`));
+  check(`route ${slug}: whatsapp CTA prefilled route`,
+    h.includes(encodeURIComponent(`car transport from ${from} to ${to}`)));
+  check(`route ${slug}: honest price/advance/insurance`, h.includes("50% advance") &&
+    /price[^<]{0,80}(call or WhatsApp|distance)/i.test(h) && h.includes("Insurance details are explained on request") &&
+    !/insurance (is )?included|free insurance/i.test(h));
+  check(`route ${slug}: no invented delivery days`, !/\b\d+\s*(-|to)?\s*\d*\s*days?\b/i.test(h.replace(/24\/7/g,"")));
+  check(`route ${slug}: documents section`, h.includes("Documents to keep ready") && h.includes("registration certificate (RC)"));
+  check(`route ${slug}: route FAQ`, h.includes(`${from} to ${to} car transport questions`) &&
+    h.includes(`How much does ${from} to ${to} car transport cost?`));
+  check(`route ${slug}: links car-transport/routes/contact`,
+    h.includes('href="/car-transport"') && h.includes('href="/routes"') && h.includes('href="/contact"'));
+  check(`route ${slug}: links other 5 route pages`,
+    routePages.filter(o => o !== slug).every(o => h.includes(`href="/${o}"`)));
+  check(`route ${slug}: chat + sticky + instagram`, h.includes("chat-panel") && h.includes("sticky-actions") &&
+    h.includes("instagram.com/vashucarcarrier"));
+  check(`route ${slug}: no GST/Facebook/GPS/price`, !/GSTIN|facebook\.com|GPS|live tracking/i.test(h) && !/₹\s?\d/.test(h));
+  check(`routes page links ${slug}`, html.routes.includes(`href="/${slug}"`));
+  check(`sitemap lists ${slug}`, sitemap.includes(`https://vashucarcarrier.in/${slug}`));
+}
+check("route pages: unique titles", routeTitles.size === routePages.length);
+check("route pages: unique meta descriptions", routeDescs.size === routePages.length);
+check("route pages: 20+ years + own vehicles", routePages.every(slug =>
+  html[slug].includes("20+") && html[slug].includes("own vehicles")));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
