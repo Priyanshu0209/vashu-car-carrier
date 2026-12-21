@@ -327,7 +327,8 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220p") && html.index.includes("styles.css?v=20261220s"));
+check("asset version bumped", html.index.includes("app.js?v=20261220p") && html.index.includes("styles.css?v=20261221a"));
+check("desktop nav one line: nowrap + wide header", css.includes("header.site .wrap{width:min(1320px,96%)}") && css.includes("nav.main{gap:.85rem;font-size:.95rem;flex-wrap:nowrap;white-space:nowrap}"));
 check("hamburger menu icon", Object.values(html).every(h => h.includes('aria-label="Menu"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>')) && css.includes(".menu-btn.open span:nth-child(1)"));
 check("menu top sheet: overlay+card links+call/wa+esc+chat hidden", appJs.includes("menu-drawer") && appJs.includes("drawer-link") && appJs.includes("--menu-top") && css.includes("translateY(-112%)") && appJs.includes("Escape") && appJs.includes("Call Now") && css.includes(".menu-overlay.open") && css.includes(".drawer-link.active") && css.includes("body.menu-open .chat-launch"));
 check("speed: no chat JS on any page open", Object.values(html).every(h => !h.includes("chat-core.js?v=") && !h.includes("/assets/chat.js?v=")));

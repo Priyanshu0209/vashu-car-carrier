@@ -352,7 +352,26 @@ html,body{overflow-x:hidden}
 img,video,svg{max-width:100%}
 .nav-cta{align-items:center}
 .nav-cta .btn-call{white-space:nowrap}
-@media(max-width:1320px){nav.main{gap:.7rem;font-size:.9rem;flex-wrap:nowrap;white-space:nowrap}.brand b{font-size:1.05rem}.brand span{white-space:nowrap;font-size:.68rem}.nav{gap:.7rem}}
+/* desktop header: brand + all nav links + Instagram + Call Now on ONE line */
+header.site .wrap{width:min(1320px,96%)}
+.nav{gap:.8rem}
+.brand{flex:0 0 auto}
+.brand .mark{width:42px;height:42px;flex-basis:42px}
+.brand b{font-size:1.08rem;white-space:nowrap}
+.brand span{white-space:nowrap;font-size:.66rem;letter-spacing:.09em}
+nav.main{gap:.85rem;font-size:.95rem;flex-wrap:nowrap;white-space:nowrap}
+nav.main a{white-space:nowrap}
+.nav-cta{flex:0 0 auto;gap:.5rem}
+.nav-cta .btn-call{padding:.62rem 1.05rem;font-size:.96rem}
+@media(max-width:1240px){
+  .nav{gap:.55rem}
+  .brand{gap:.5rem}
+  .brand .mark{width:38px;height:38px;flex-basis:38px}
+  .brand b{font-size:1rem}
+  .brand span{font-size:.6rem;letter-spacing:.06em}
+  nav.main{gap:.58rem;font-size:.88rem}
+  .nav-cta .btn-call{padding:.55rem .85rem;font-size:.92rem}
+}
 
 /* What we move — large filled illustrations */
 .move-card{padding:1.1rem}
