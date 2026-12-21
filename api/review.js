@@ -31,7 +31,7 @@ function rateLimited(ip, max = MAX_HITS) {
 }
 
 function clean(value, max) {
-  return String(value == null ? "" : value).trim().replace(/\s+/g, " ").slice(0, max);
+  return String(value == null ? "" : value).trim().replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, max);
 }
 
 export function validateReview(input) {

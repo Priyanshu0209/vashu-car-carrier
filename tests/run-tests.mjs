@@ -465,5 +465,14 @@ check("gallery on car transport", html["car-transport"].includes('id="gallery"')
 // ---- extra move options ----
 check("office/furniture/commercial options on home form", ["Office Shifting","Furniture / Heavy Items","Commercial Goods","Other / Something Else"].every(o=>html.index.includes("<option>"+o+"</option>")));
 check("extra options on support+reviews", html.support.includes("Office Shifting") && html.reviews.includes("Commercial Goods"));
+
+// ---- security hardening ----
+const vcfg = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+const secHeaders = Object.fromEntries(vcfg.headers.flatMap(h=>h.headers).map(h=>[h.key,h.value]));
+check("security: CSP present, no unsafe script", (secHeaders["Content-Security-Policy"]||"").includes("default-src 'self'") && !secHeaders["Content-Security-Policy"].includes("script-src 'self' 'unsafe-inline'"));
+check("security: permissions policy present", (secHeaders["Permissions-Policy"]||"").includes("camera=()"));
+check("security: lib/tests not public", (vcfg.redirects||[]).some(r=>r.source.startsWith("/lib/")) && (vcfg.redirects||[]).some(r=>r.source.startsWith("/tests/")));
+check("security: angle brackets stripped from enquiry", !validateEnquiry({...good, name:"<b>Test</b>"}).data.name.includes("<"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
