@@ -98,8 +98,13 @@ ul.ticks{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.65rem}
 ul.ticks li{display:flex;gap:.65rem;align-items:flex-start}
 ul.ticks .tick{background:var(--green)}
 .route-tags{display:flex;flex-wrap:wrap;gap:.55rem;padding:0;list-style:none;margin:1rem 0}
-.route-tags li{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.42rem .95rem;font-weight:600}
+.route-tags li{background:#fff;border:1.5px solid var(--line);border-radius:999px;font-weight:600;transition:border-color .15s,background .15s,transform .15s}
+.route-tags li a{display:block;padding:.42rem .95rem;color:inherit;text-decoration:none;border-radius:999px}
+.route-tags li:hover{border-color:var(--orange2);background:#fff7ef;transform:translateY(-1px)}
+.route-tags li a:focus-visible{outline:3px solid var(--orange2);outline-offset:2px}
 .route-tags li b{color:var(--orange2)}
+#enquiry{scroll-margin-top:110px}
+.quote-card.route-flash{outline:3px solid var(--orange2);outline-offset:3px}
 details.faq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.25rem;margin-bottom:.8rem}
 details.faq summary{font-weight:700;color:var(--navy);cursor:pointer}
 details.faq p{color:var(--muted);margin:.6rem 0 0}

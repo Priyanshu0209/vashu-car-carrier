@@ -131,6 +131,54 @@
   });
 
 
+  // Route cards: click fills pickup/delivery in the enquiry form.
+  function fillRouteForm(pickup, delivery, scroll) {
+    document.querySelectorAll("form.enquiry").forEach(function (form) {
+      var p = form.querySelector('[name="pickup"]');
+      var d = form.querySelector('[name="delivery"]');
+      if (p && pickup) p.value = pickup;
+      if (d && delivery) d.value = delivery;
+      ["pickupLat","pickupLng","deliveryLat","deliveryLng"].forEach(function (n) {
+        var h = form.querySelector('[name="' + n + '"]');
+        if (h) h.value = "";
+      });
+      form.querySelectorAll(".loc-detail").forEach(function (el) {
+        el.hidden = true; el.innerHTML = "";
+      });
+    });
+    var card = document.getElementById("enquiry");
+    if (card && scroll) {
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.classList.add("route-flash");
+      setTimeout(function () { card.classList.remove("route-flash"); }, 2200);
+      var name = card.querySelector('[name="name"]');
+      if (name) setTimeout(function () { name.focus({ preventScroll: true }); }, 650);
+    }
+  }
+  document.querySelectorAll("a[data-route-pickup]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var pickup = a.getAttribute("data-route-pickup") || "";
+      var delivery = a.getAttribute("data-route-delivery") || "";
+      fillRouteForm(pickup, delivery, true);
+      try {
+        var url = pickup && delivery
+          ? location.pathname + "?pickup=" + encodeURIComponent(pickup) +
+            "&delivery=" + encodeURIComponent(delivery) + "#enquiry"
+          : location.pathname + "#enquiry";
+        history.replaceState(null, "", url);
+      } catch (err) {}
+    });
+  });
+  try {
+    var routeParams = new URLSearchParams(location.search);
+    var qPickup = (routeParams.get("pickup") || "").slice(0, 80);
+    var qDelivery = (routeParams.get("delivery") || "").slice(0, 80);
+    if (qPickup || qDelivery) {
+      fillRouteForm(qPickup, qDelivery, location.hash === "#enquiry");
+    }
+  } catch (err) {}
+
   // Enquiry forms -> backend API -> WhatsApp deep link
   document.querySelectorAll("form.enquiry").forEach(function (form) {
     var status = form.querySelector(".form-status");

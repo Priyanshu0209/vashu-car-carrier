@@ -330,7 +330,7 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261220p") && html.index.includes("styles.css?v=20261221c"));
+check("asset version bumped", html.index.includes("app.js?v=20261221a") && html.index.includes("styles.css?v=20261221d"));
 check("email overflow: wrap anywhere in cards", css.includes('a[href^="mailto:"]{overflow-wrap:anywhere') && css.includes(".card{min-width:0"));
 check("contact email one line: nowrap smaller font", css.includes('a.big-num[href^="mailto:"]{font-size:clamp(.82rem,4.2vw,.95rem)') && css.includes("white-space:nowrap;overflow-wrap:normal"));
 check("desktop nav one line: nowrap + wide header", css.includes("header.site .wrap{width:min(1320px,96%)}") && css.includes("nav.main{gap:.85rem;font-size:.95rem;flex-wrap:nowrap;white-space:nowrap}"));
@@ -528,6 +528,27 @@ check("route pages: unique titles", routeTitles.size === routePages.length);
 check("route pages: unique meta descriptions", routeDescs.size === routePages.length);
 check("route pages: 20+ years + own vehicles", routePages.every(slug =>
   html[slug].includes("20+") && html[slug].includes("own vehicles")));
+
+// ---- Clickable route cards -> prefilled enquiry form ----
+{
+  const cards = [...html.routes.matchAll(/data-route-pickup="([^"]*)" data-route-delivery="([^"]*)"/g)];
+  check("routes: all 60 route cards clickable", cards.length === 60);
+  check("routes: no plain non-clickable route tags left",
+    !/<li>[A-Za-z ]+ <b>→<\/b> [A-Za-z ]+<\/li>/.test(html.routes));
+  check("routes: card hrefs carry pickup/delivery to #enquiry",
+    cards.filter(c => c[1]).every(c =>
+      html.routes.includes(`href="/routes?pickup=${encodeURIComponent(c[1])}&delivery=${encodeURIComponent(c[2])}#enquiry"`)));
+  check("routes: enquiry form anchor present", html.routes.includes('id="enquiry"'));
+  const homeCards = [...html.index.matchAll(/data-route-pickup="([^"]*)"/g)];
+  check("home: all 12 route cards clickable", homeCards.length === 12 &&
+    html.index.includes('id="enquiry"'));
+  check("app.js: route click fills pickup/delivery + scrolls",
+    appJs.includes("fillRouteForm") && appJs.includes("data-route-pickup") &&
+    appJs.includes('querySelector(\'[name="pickup"]\')') &&
+    appJs.includes("scrollIntoView") && appJs.includes("URLSearchParams"));
+  check("css: route cards hover/focus + enquiry scroll margin",
+    css.includes(".route-tags li:hover") && css.includes("#enquiry{scroll-margin-top"));
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
