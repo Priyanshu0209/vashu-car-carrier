@@ -333,7 +333,8 @@ check("chat buttons: greeting links exported", Array.isArray(chat.GREETING_LINKS
 check("chat buttons: chat.js renders links array", chatJs.includes("chat-actions") && chatJs.includes("r.links || r.link") && chatJs.includes("GREETING_LINKS"));
 check("chat buttons: button CSS 44px + whatsapp/call styles",
   css.includes(".chat-action{") && css.includes("min-height:44px") && css.includes(".chat-action-whatsapp") && css.includes(".chat-action-call"));
-check("asset version bumped", html.index.includes("app.js?v=20261221a") && html.index.includes("styles.css?v=20261221d"));
+check("asset version bumped", html.index.includes("app.js?v=20261222a") && html.index.includes("styles.css?v=20261221d"));
+check("analytics: GA4 id in config + loader in app.js", cfg.includes("G-E7LR06XH17") && appJs.includes("googletagmanager.com/gtag/js") && appJs.includes("vashucarcarrier\\.in"));
 check("email overflow: wrap anywhere in cards", css.includes('a[href^="mailto:"]{overflow-wrap:anywhere') && css.includes(".card{min-width:0"));
 check("contact email one line: nowrap smaller font", css.includes('a.big-num[href^="mailto:"]{font-size:clamp(.82rem,4.2vw,.95rem)') && css.includes("white-space:nowrap;overflow-wrap:normal"));
 check("desktop nav one line: nowrap + wide header", css.includes("header.site .wrap{width:min(1320px,96%)}") && css.includes("nav.main{gap:.85rem;font-size:.95rem;flex-wrap:nowrap;white-space:nowrap}"));
